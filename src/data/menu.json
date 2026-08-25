@@ -1,6 +1,242 @@
 {
   "carta": [
     {
+      "categoria": "Cafetería",
+      "slug": "cafeteria",
+      "items": [
+        {
+          "id": "expresso",
+          "nombre": "Expresso",
+          "descripcion": "Shot de expresso 30ml.",
+          "imagen": "/images/carta/cafeteria/expresso.jpg",
+          "precio": 1900
+        },
+        {
+          "id": "americano",
+          "nombre": "Americano",
+          "descripcion": "Shot de expresso de 30ml y agua caliente.",
+          "imagen": "/images/carta/cafeteria/americano.jpg",
+          "precio": 2400
+        },
+        {
+          "id": "capuchino",
+          "nombre": "Capuchino",
+          "descripcion": "Shot de expresso de 30ml y espuma de leche.",
+          "imagen": "/images/carta/cafeteria/capuchino.jpg",
+          "precio": 2500
+        },
+        {
+          "id": "mokaccino",
+          "nombre": "Mokaccino",
+          "descripcion": "Shot de expresso de 30ml y espuma de leche con chocolate.",
+          "imagen": "/images/carta/cafeteria/mokaccino.jpg",
+          "precio": 2900
+        },
+        {
+          "id": "latte",
+          "nombre": "Latte",
+          "descripcion": "Shot de expresso de 30ml y leche caliente.",
+          "imagen": "/images/carta/cafeteria/latte.jpg",
+          "precio": 2700
+        },
+        {
+          "id": "chocolate-caliente",
+          "nombre": "Chocolate Caliente",
+          "descripcion": "Chocolate caliente cremoso.",
+          "imagen": "/images/carta/cafeteria/chocolate-caliente.jpg",
+          "precio": 3000
+        },
+        {
+          "id": "macchiato",
+          "nombre": "Macchiato",
+          "descripcion": "Shot de expresso de 30ml manchado con espuma de leche.",
+          "imagen": "/images/carta/cafeteria/macchiato.jpg",
+          "precio": 2300
+        },
+        {
+          "id": "cafe-helado",
+          "nombre": "Café Helado",
+          "descripcion": "Shot de expresso 30ml con leche y suave helado de vainilla.",
+          "imagen": "/images/carta/cafeteria/cafe-helado.jpg",
+          "precio": 6000
+        }
+      ]
+    },
+    {
+      "categoria": "Almuerzos",
+      "slug": "almuerzos",
+      "items": [
+        {
+          "id": "chuleta-de-cerdo",
+          "nombre": "Chuleta de Cerdo",
+          "descripcion": "Chuleta de cerdo con guarnición.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "pechuga-a-la-plancha",
+          "nombre": "Pechuga a la Plancha",
+          "descripcion": "Pechuga de pollo a la plancha con guarnición.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "pastel-de-choclo",
+          "nombre": "Pastel de Choclo",
+          "descripcion": "Pastel de choclo casero.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": null
+        },
+        {
+          "id": "pollo-asado-con-papas-fritas",
+          "nombre": "Pollo Asado con Papas Fritas",
+          "descripcion": "Pollo asado acompañado de papas fritas.",
+          "imagen": "/images/carta/almuerzos/pollo-asado-con-papas-fritas.jpg",
+          "precio": 7500
+        },
+        {
+          "id": "lasana",
+          "nombre": "Lasaña",
+          "descripcion": "Lasaña casera.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 8000
+        },
+        {
+          "id": "bistec-a-lo-pobre",
+          "nombre": "Bistec a lo Pobre",
+          "descripcion": "Bistec a lo pobre con papas fritas, cebolla y huevo.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 9750
+        },
+        {
+          "id": "costillas-con-papas-fritas",
+          "nombre": "Costillas con Papas Fritas",
+          "descripcion": "Costillas de cerdo con papas fritas.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 8950
+        },
+        {
+          "id": "budin-de-zapallo-italiano",
+          "nombre": "Budín de Zapallo Italiano",
+          "descripcion": "Budín casero de zapallo italiano.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "prietas",
+          "nombre": "Prietas",
+          "descripcion": "Prietas con guarnición.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "tallarines",
+          "nombre": "Tallarines",
+          "descripcion": "Tallarines con salsa a elección.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "porotos",
+          "nombre": "Porotos",
+          "descripcion": "Porotos guisados.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "chupe-de-guatitas",
+          "nombre": "Chupe de Guatitas",
+          "descripcion": "Chupe casero de guatitas.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "pastel-de-papas",
+          "nombre": "Pastel de Papas",
+          "descripcion": "Pastel de papas casero.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "lentejas",
+          "nombre": "Lentejas",
+          "descripcion": "Lentejas guisadas.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "guiso-de-porotos-negros",
+          "nombre": "Guiso de Porotos Negros",
+          "descripcion": "Guiso casero de porotos negros.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "chuleta-a-lo-pobre",
+          "nombre": "Chuleta a lo Pobre",
+          "descripcion": "Chuleta a lo pobre con papas fritas, cebolla y huevo.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 8500
+        },
+        {
+          "id": "trutro-de-pollo-asado-con-papas-fritas",
+          "nombre": "Trutro de Pollo Asado con Papas Fritas",
+          "descripcion": "Trutro de pollo asado, acompañado de papas fritas.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7500
+        },
+        {
+          "id": "guiso-de-carne-con-verduras",
+          "nombre": "Guiso de Carne con Verduras",
+          "descripcion": "Guiso casero de carne con verduras.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "carne-al-jugo-con-papas-fritas",
+          "nombre": "Carne al Jugo con Papas Fritas",
+          "descripcion": "Carne al jugo acompañada de papas fritas.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7850
+        },
+        {
+          "id": "pavo-al-jugo",
+          "nombre": "Pavo al Jugo",
+          "descripcion": "Pavo al jugo con guarnición.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7000
+        },
+        {
+          "id": "osobuco-al-jugo",
+          "nombre": "Osobuco al Jugo",
+          "descripcion": "Osobuco al jugo con guarnición.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 8500
+        },
+        {
+          "id": "hipocalorico-pollo-carne",
+          "nombre": "Hipocalórico Pollo / Carne",
+          "descripcion": "Plato hipocalórico a elección de pollo o carne.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 6800
+        },
+        {
+          "id": "cazuela-de-osobuco",
+          "nombre": "Cazuela de Osobuco",
+          "descripcion": "Cazuela casera de osobuco.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 8000
+        },
+        {
+          "id": "pechuga-con-papas-fritas",
+          "nombre": "Pechuga con Papas Fritas",
+          "descripcion": "Pechuga de pollo con papas fritas.",
+          "imagen": "/images/carta/placeholder-default.jpg",
+          "precio": 7800
+        }
+      ]
+    },
+    {
       "categoria": "Churrascos",
       "slug": "churrasco",
       "items": [
@@ -447,7 +683,7 @@
         {
           "id": "espanola",
           "nombre": "Española",
-          "descripcion": "Salsa pomodoro, queso gauda, vienesas y salsa BBQ.",
+          "descripcion": "Salsa pomodoro, queso gauda, jamón, choricillo, morrón y aceitunas.",
           "imagen": "/images/carta/pizzas/espanola.jpg",
           "precioIndividual": 7550,
           "precioGrande": 13250
@@ -459,68 +695,6 @@
           "imagen": "/images/carta/pizzas/chilena.jpg",
           "precioIndividual": 7240,
           "precioGrande": 14100
-        }
-      ]
-    },
-    {
-      "categoria": "Cafetería",
-      "slug": "cafeteria",
-      "items": [
-        {
-          "id": "expresso",
-          "nombre": "Expresso",
-          "descripcion": "Shot de expresso 30ml.",
-          "imagen": "/images/carta/cafeteria/expresso.jpg",
-          "precio": 1900
-        },
-        {
-          "id": "americano",
-          "nombre": "Americano",
-          "descripcion": "Shot de expresso de 30ml y agua caliente.",
-          "imagen": "/images/carta/cafeteria/americano.jpg",
-          "precio": 2400
-        },
-        {
-          "id": "capuchino",
-          "nombre": "Capuchino",
-          "descripcion": "Shot de expresso de 30ml y espuma de leche.",
-          "imagen": "/images/carta/cafeteria/capuchino.jpg",
-          "precio": 2500
-        },
-        {
-          "id": "mokaccino",
-          "nombre": "Mokaccino",
-          "descripcion": "Shot de expresso de 30ml y espuma de leche con chocolate.",
-          "imagen": "/images/carta/cafeteria/mokaccino.jpg",
-          "precio": 2900
-        },
-        {
-          "id": "latte",
-          "nombre": "Latte",
-          "descripcion": "Shot de expresso de 30ml y leche caliente.",
-          "imagen": "/images/carta/cafeteria/latte.jpg",
-          "precio": 2700
-        },
-        {
-          "id": "chocolate-caliente",
-          "nombre": "Chocolate Caliente",
-          "descripcion": "Chocolate caliente cremoso.",
-          "imagen": "/images/carta/cafeteria/chocolate-caliente.jpg",
-          "precio": 3000
-        },
-        {
-          "id": "macchiato",
-          "nombre": "Macchiato",
-          "descripcion": "Shot de expresso de 30ml manchado con espuma de leche.",
-          "imagen": "/images/carta/cafeteria/macchiato.jpg",
-          "precio": 2300
-        },
-        {
-          "id": "cafe-helado",
-          "nombre": "Café Helado",
-          "descripcion": "Shot de expresso 30ml con leche y suave helado de vainilla.",
-          "imagen": "/images/carta/cafeteria/cafe-helado.jpg",
-          "precio": 6000
         }
       ]
     },
@@ -701,180 +875,6 @@
           "descripcion": "Jugo natural de fruta.",
           "imagen": "/images/carta/tragos-y-cocteles/jugos-naturales.jpg",
           "precioX2": 4600
-        }
-      ]
-    },
-    {
-      "categoria": "Almuerzos",
-      "slug": "almuerzos",
-      "items": [
-        {
-          "id": "chuleta-de-cerdo",
-          "nombre": "Chuleta de Cerdo",
-          "descripcion": "Chuleta de cerdo con guarnición.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "pechuga-a-la-plancha",
-          "nombre": "Pechuga a la Plancha",
-          "descripcion": "Pechuga de pollo a la plancha con guarnición.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "pastel-de-choclo",
-          "nombre": "Pastel de Choclo",
-          "descripcion": "Pastel de choclo casero.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": null
-        },
-        {
-          "id": "pollo-asado-con-papas-fritas",
-          "nombre": "Pollo Asado con Papas Fritas",
-          "descripcion": "Pollo asado acompañado de papas fritas.",
-          "imagen": "/images/carta/almuerzos/pollo-asado-con-papas-fritas.jpg",
-          "precio": 7500
-        },
-        {
-          "id": "lasana",
-          "nombre": "Lasaña",
-          "descripcion": "Lasaña casera.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 8000
-        },
-        {
-          "id": "bistec-a-lo-pobre",
-          "nombre": "Bistec a lo Pobre",
-          "descripcion": "Bistec a lo pobre con papas fritas, cebolla y huevo.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 9750
-        },
-        {
-          "id": "costillas-con-papas-fritas",
-          "nombre": "Costillas con Papas Fritas",
-          "descripcion": "Costillas de cerdo con papas fritas.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 8950
-        },
-        {
-          "id": "budin-de-zapallo-italiano",
-          "nombre": "Budín de Zapallo Italiano",
-          "descripcion": "Budín casero de zapallo italiano.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "prietas",
-          "nombre": "Prietas",
-          "descripcion": "Prietas con guarnición.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "tallarines",
-          "nombre": "Tallarines",
-          "descripcion": "Tallarines con salsa a elección.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "porotos",
-          "nombre": "Porotos",
-          "descripcion": "Porotos guisados.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "chupe-de-guatitas",
-          "nombre": "Chupe de Guatitas",
-          "descripcion": "Chupe casero de guatitas.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "pastel-de-papas",
-          "nombre": "Pastel de Papas",
-          "descripcion": "Pastel de papas casero.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "lentejas",
-          "nombre": "Lentejas",
-          "descripcion": "Lentejas guisadas.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "guiso-de-porotos-negros",
-          "nombre": "Guiso de Porotos Negros",
-          "descripcion": "Guiso casero de porotos negros.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "chuleta-a-lo-pobre",
-          "nombre": "Chuleta a lo Pobre",
-          "descripcion": "Chuleta a lo pobre con papas fritas, cebolla y huevo.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 8500
-        },
-        {
-          "id": "trutro-de-pollo-asado-con-papas-fritas",
-          "nombre": "Trutro de Pollo Asado con Papas Fritas",
-          "descripcion": "Trutro de pollo asado, acompañado de papas fritas.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7500
-        },
-        {
-          "id": "guiso-de-carne-con-verduras",
-          "nombre": "Guiso de Carne con Verduras",
-          "descripcion": "Guiso casero de carne con verduras.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "carne-al-jugo-con-papas-fritas",
-          "nombre": "Carne al Jugo con Papas Fritas",
-          "descripcion": "Carne al jugo acompañada de papas fritas.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7850
-        },
-        {
-          "id": "pavo-al-jugo",
-          "nombre": "Pavo al Jugo",
-          "descripcion": "Pavo al jugo con guarnición.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7000
-        },
-        {
-          "id": "osobuco-al-jugo",
-          "nombre": "Osobuco al Jugo",
-          "descripcion": "Osobuco al jugo con guarnición.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 8500
-        },
-        {
-          "id": "hipocalorico-pollo-carne",
-          "nombre": "Hipocalórico Pollo / Carne",
-          "descripcion": "Plato hipocalórico a elección de pollo o carne.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 6800
-        },
-        {
-          "id": "cazuela-de-osobuco",
-          "nombre": "Cazuela de Osobuco",
-          "descripcion": "Cazuela casera de osobuco.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 8000
-        },
-        {
-          "id": "pechuga-con-papas-fritas",
-          "nombre": "Pechuga con Papas Fritas",
-          "descripcion": "Pechuga de pollo con papas fritas.",
-          "imagen": "/images/carta/placeholder-default.jpg",
-          "precio": 7800
         }
       ]
     }

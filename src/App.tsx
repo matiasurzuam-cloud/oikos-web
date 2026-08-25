@@ -3,7 +3,7 @@ import type { Models } from 'appwrite'
 import oikosLogo from '@/imports/oikos-logo.png'
 import oikosWatermark from '@/imports/oikos-logo-watermark.png'
 import menuData from '@/data/menu.json'
-import { account, tablesDB, isAppwriteConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PLATO_DEL_DIA_ROW_ID } from '@/lib/appwrite'
+import { account, tablesDB, isAppwriteConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PLATO_DEL_DIA_ROW_IDS, PROMO_PIZZA_DEL_MES_ROW_ID } from '@/lib/appwrite'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface RawMenuItem {
@@ -159,23 +159,24 @@ function SectionBackdrop({ blobPosition = 'top-right' }: { blobPosition?: 'top-r
   )
 }
 
-// ─── Plato del Día ────────────────────────────────────────────────────────────
+// ─── Promos (Plato del Día / Pizza del Mes) ───────────────────────────────────
 interface PlatoDelDia { activo: boolean; nombre: string; descripcion: string; precio: string }
 interface PlatoDelDiaRow extends Models.Row, PlatoDelDia {}
 
-function PlatoDelDiaCard({ plato }: { plato: PlatoDelDia }) {
-  if (!plato.activo || !plato.nombre.trim()) return null
+// Tarjeta destacada única (usada por la Pizza del Mes): glow + cinta + shimmer.
+function PromoCard({ promo, emoji, title, subtitle, ribbon }: {
+  promo: PlatoDelDia; emoji: string; title: string; subtitle: string; ribbon: string
+}) {
+  if (!promo.activo || !promo.nombre.trim()) return null
   return (
-    <div className="lg:absolute lg:top-[84px] lg:right-8 lg:w-[380px] plato-glow plato-float" style={{
-      marginTop: '32px',
+    <div className="plato-glow plato-float" style={{
       position: 'relative',
       borderRadius: '26px',
       padding: '2px',
       overflow: 'hidden',
       background: `linear-gradient(135deg, ${C.amber}, rgba(196,125,59,0.15) 45%, ${C.amber})`,
     }}>
-      {/* cinta "HOY" */}
-      <div style={{ position:'absolute', top:'20px', right:'-38px', transform:'rotate(45deg)', background:C.red, color:'white', fontSize:'10px', fontWeight:800, letterSpacing:'0.14em', padding:'5px 44px', zIndex:2, boxShadow:'0 4px 10px rgba(0,0,0,0.35)' }}>HOY</div>
+      <div style={{ position:'absolute', top:'20px', right:'-38px', transform:'rotate(45deg)', background:C.red, color:'white', fontSize:'10px', fontWeight:800, letterSpacing:'0.14em', padding:'5px 44px', zIndex:2, boxShadow:'0 4px 10px rgba(0,0,0,0.35)' }}>{ribbon}</div>
 
       <div style={{ position:'relative', borderRadius:'24px', padding:'30px', overflow:'hidden', background:'linear-gradient(165deg, #221A10 0%, #14110C 60%, #100D08 100%)' }}>
         <div style={{ position:'absolute', inset:0, backgroundImage:`url(${oikosWatermark})`, backgroundRepeat:'repeat', backgroundSize:'100px 46px', opacity:0.15, mixBlendMode:'soft-light', pointerEvents:'none' }} />
@@ -190,22 +191,138 @@ function PlatoDelDiaCard({ plato }: { plato: PlatoDelDia }) {
               </svg>
             </div>
             <div>
-              <p style={{ fontSize:'13px', fontWeight:800, letterSpacing:'0.12em', textTransform:'uppercase', color:C.amber, lineHeight:1.3 }}>🍽 Plato del Día</p>
-              <p style={{ fontSize:'11px', color:C.muted }}>Disponible hoy en el local</p>
+              <p style={{ fontSize:'13px', fontWeight:800, letterSpacing:'0.12em', textTransform:'uppercase', color:C.amber, lineHeight:1.3 }}>{emoji} {title}</p>
+              <p style={{ fontSize:'11px', color:C.muted }}>{subtitle}</p>
             </div>
           </div>
 
-          <p className="serif" style={{ fontSize:'30px', fontWeight:800, color:'white', marginBottom:'10px', lineHeight:1.08 }}>{plato.nombre}</p>
-          <p style={{ fontSize:'14px', lineHeight:1.6, color:'rgba(237,233,224,0.68)', marginBottom: plato.precio.trim() ? '22px' : 0 }}>{plato.descripcion}</p>
+          <p className="serif" style={{ fontSize:'30px', fontWeight:800, color:'white', marginBottom:'10px', lineHeight:1.08 }}>{promo.nombre}</p>
+          <p style={{ fontSize:'14px', lineHeight:1.6, color:'rgba(237,233,224,0.68)', marginBottom: promo.precio.trim() ? '22px' : 0 }}>{promo.descripcion}</p>
 
-          {plato.precio.trim() && (
+          {promo.precio.trim() && (
             <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
               <span style={{ height:'1px', flex:1, background:'linear-gradient(to right, rgba(196,125,59,0.5), transparent)' }} />
-              <span style={{ display:'inline-flex', alignItems:'center', padding:'9px 20px', borderRadius:'999px', background:`linear-gradient(135deg, ${C.amber}, #8A5A2A)`, color:'white', fontSize:'17px', fontWeight:800, boxShadow:'0 8px 20px rgba(196,125,59,0.4)' }}>{plato.precio}</span>
+              <span style={{ display:'inline-flex', alignItems:'center', padding:'9px 20px', borderRadius:'999px', background:`linear-gradient(135deg, ${C.amber}, #8A5A2A)`, color:'white', fontSize:'17px', fontWeight:800, boxShadow:'0 8px 20px rgba(196,125,59,0.4)' }}>{promo.precio}</span>
             </div>
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+// Lista compacta de hasta 6 platos del día, mostrados juntos (sin rotar).
+function PlatosDelDiaCard({ platos }: { platos: PlatoDelDia[] }) {
+  const activos = platos.filter(p => p.activo && p.nombre.trim())
+  if (activos.length === 0) return null
+  return (
+    <div style={{
+      position: 'relative',
+      borderRadius: '22px',
+      overflow: 'hidden',
+      background: C.surface,
+      border: `1px solid ${C.border}`,
+    }}>
+      <div style={{ padding:'20px 22px 6px' }}>
+        <p style={{ fontSize:'12px', fontWeight:800, letterSpacing:'0.12em', textTransform:'uppercase', color:C.amber }}>🍽 Platos del Día</p>
+      </div>
+      <div style={{ padding:'8px 22px 18px', display:'flex', flexDirection:'column' }}>
+        {activos.map((p, i) => (
+          <div key={p.nombre + i} style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'12px', padding:'12px 0', borderTop: i>0 ? `1px solid ${C.border}` : 'none' }}>
+            <div style={{ minWidth:0 }}>
+              <p className="serif" style={{ fontSize:'15px', fontWeight:700, color:C.text, lineHeight:1.25 }}>{p.nombre}</p>
+              {p.descripcion.trim() && <p style={{ fontSize:'12px', color:C.muted, marginTop:'4px', lineHeight:1.4 }}>{p.descripcion}</p>}
+            </div>
+            {p.precio.trim() && <span style={{ flexShrink:0, fontSize:'13px', fontWeight:800, color:C.amber }}>{p.precio}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// Editor individual de una fila de promo (un plato del día o la pizza del mes).
+// Carga y guarda su propia fila en Appwrite de forma independiente.
+function PromoRowEditor({ rowId, title, defaultOpen }: { rowId: string; title: string; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(Boolean(defaultOpen))
+  const [nombre, setNombre] = useState('')
+  const [descripcion, setDescripcion] = useState('')
+  const [precio, setPrecio] = useState('')
+  const [activo, setActivo] = useState(false)
+  const [saveState, setSaveState] = useState<'idle'|'saving'|'saved'|'error'>('idle')
+  const [saveError, setSaveError] = useState('')
+
+  useEffect(() => {
+    tablesDB.getRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId })
+      .then(row => {
+        setNombre(row.nombre ?? ''); setDescripcion(row.descripcion ?? ''); setPrecio(row.precio ?? '')
+        setActivo(Boolean(row.activo))
+        if (row.activo) setOpen(true)
+      })
+      .catch(() => { /* no hay fila todavía — se crea al guardar por primera vez */ })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowId])
+
+  const handleSave = async () => {
+    setSaveState('saving'); setSaveError('')
+    try {
+      await tablesDB.upsertRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId, data: { nombre, descripcion, precio, activo } })
+      setSaveState('saved')
+      setTimeout(() => setSaveState('idle'), 2500)
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : String(e))
+      setSaveState('error')
+    }
+  }
+
+  const inputStyle = {
+    width: '100%', padding: '12px 16px', borderRadius: '12px',
+    background: C.faint, border: `1px solid ${C.border}`,
+    color: C.text, fontSize: '14px', outline: 'none',
+    fontFamily: 'inherit', transition: 'border-color 0.2s',
+  }
+  const onFieldFocus = (e: { target: { style: { borderColor: string } } }) => (e.target.style.borderColor = C.amber)
+  const onFieldBlur  = (e: { target: { style: { borderColor: string } } }) => (e.target.style.borderColor = C.border)
+
+  return (
+    <div style={{ borderRadius:'16px', border:`1px solid ${C.border}`, overflow:'hidden' }}>
+      <button onClick={() => setOpen(o => !o)} style={{ width:'100%', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'12px', padding:'14px 16px', background: activo ? C.amberDim : 'transparent', border:'none', cursor:'pointer', fontFamily:'inherit' }}>
+        <span style={{ display:'flex', alignItems:'center', gap:'10px', minWidth:0 }}>
+          <span style={{ width:'8px', height:'8px', borderRadius:'50%', background: activo ? '#34D399' : C.faint, flexShrink:0 }} />
+          <span style={{ fontSize:'13px', fontWeight:700, color:C.text }}>{title}</span>
+          {nombre.trim() && <span style={{ fontSize:'12px', color:C.muted, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>· {nombre}</span>}
+        </span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.muted} strokeWidth="2" style={{ flexShrink:0, transform: open ? 'rotate(180deg)' : 'none', transition:'transform 0.2s' }}><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
+      {open && (
+        <div style={{ padding:'16px', display:'flex', flexDirection:'column', gap:'14px', borderTop:`1px solid ${C.border}` }}>
+          <label style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 16px', borderRadius:'12px', cursor:'pointer', background: activo ? C.amberDim : C.faint, border:`1px solid ${activo ? 'rgba(196,125,59,0.3)' : C.border}` }}>
+            <input type="checkbox" checked={activo} onChange={e=>setActivo(e.target.checked)} style={{ width:'16px', height:'16px', accentColor:C.amber }} />
+            <span style={{ fontSize:'13px', fontWeight:600, color:C.text }}>Mostrar esta tarjeta en el inicio</span>
+          </label>
+
+          <div>
+            <Label>Nombre</Label>
+            <input placeholder="Ej: Cazuela de Vacuno" value={nombre} onChange={e=>setNombre(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+          </div>
+          <div>
+            <Label>Descripción</Label>
+            <textarea placeholder="Breve descripción (1-2 líneas)" value={descripcion} onChange={e=>setDescripcion(e.target.value)} rows={2} style={{ ...inputStyle, resize:'none' }} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+          </div>
+          <div>
+            <Label>Precio (opcional)</Label>
+            <input placeholder="Ej: $7.200" value={precio} onChange={e=>setPrecio(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+          </div>
+
+          <button onClick={handleSave} disabled={saveState==='saving' || !nombre.trim()}
+            style={{ padding:'12px', borderRadius:'12px', background:C.amber, color:'white', fontWeight:700, fontSize:'13px', border:'none', cursor:'pointer', fontFamily:'inherit', opacity: (saveState==='saving' || !nombre.trim()) ? 0.4 : 1, transition:'opacity 0.2s' }}>
+            {saveState==='saving' ? 'Guardando…' : 'Guardar cambios'}
+          </button>
+          {saveState==='saved' && <p style={{ fontSize:'12px', color:'#34D399', textAlign:'center' }}>Guardado ✓ — ya está visible para todos los visitantes.</p>}
+          {saveState==='error' && <p style={{ fontSize:'12px', color:'#F87171', textAlign:'center' }}>No se pudo guardar: {saveError || 'error desconocido'}</p>}
+        </div>
+      )}
     </div>
   )
 }
@@ -218,29 +335,10 @@ function AdminDrawer({ onClose }: { onClose: () => void }) {
   const [authError, setAuthError] = useState('')
   const [loggingIn, setLoggingIn] = useState(false)
 
-  const [nombre, setNombre] = useState('')
-  const [descripcion, setDescripcion] = useState('')
-  const [precio, setPrecio] = useState('')
-  const [activo, setActivo] = useState(true)
-  const [saveState, setSaveState] = useState<'idle'|'saving'|'saved'|'error'>('idle')
-  const [saveError, setSaveError] = useState('')
-
-  const loadPlato = async () => {
-    try {
-      const row = await tablesDB.getRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId: PLATO_DEL_DIA_ROW_ID })
-      setNombre(row.nombre ?? '')
-      setDescripcion(row.descripcion ?? '')
-      setPrecio(row.precio ?? '')
-      setActivo(Boolean(row.activo))
-    } catch {
-      // no hay documento todavía — se crea al guardar por primera vez
-    }
-  }
-
   useEffect(() => {
     if (!isAppwriteConfigured) { setStatus('login'); return }
     account.get()
-      .then(async () => { await loadPlato(); setStatus('edit') })
+      .then(() => setStatus('edit'))
       .catch(() => setStatus('login'))
   }, [])
 
@@ -248,7 +346,6 @@ function AdminDrawer({ onClose }: { onClose: () => void }) {
     setAuthError(''); setLoggingIn(true)
     try {
       await account.createEmailPasswordSession({ email, password })
-      await loadPlato()
       setStatus('edit')
     } catch {
       setAuthError('Correo o contraseña incorrectos.')
@@ -260,19 +357,6 @@ function AdminDrawer({ onClose }: { onClose: () => void }) {
   const handleLogout = async () => {
     try { await account.deleteSession({ sessionId: 'current' }) } catch { /* sesión ya cerrada */ }
     setEmail(''); setPassword(''); setStatus('login')
-  }
-
-  const handleSave = async () => {
-    setSaveState('saving')
-    setSaveError('')
-    try {
-      await tablesDB.upsertRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId: PLATO_DEL_DIA_ROW_ID, data: { nombre, descripcion, precio, activo } })
-      setSaveState('saved')
-      setTimeout(() => setSaveState('idle'), 2500)
-    } catch (e) {
-      setSaveError(e instanceof Error ? e.message : String(e))
-      setSaveState('error')
-    }
   }
 
   const inputStyle = {
@@ -323,32 +407,17 @@ function AdminDrawer({ onClose }: { onClose: () => void }) {
 
           {status==='edit' && (
             <>
-              <Label>Plato del Día</Label>
-
-              <label style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 16px', borderRadius:'12px', cursor:'pointer', background: activo ? C.amberDim : C.faint, border:`1px solid ${activo ? 'rgba(196,125,59,0.3)' : C.border}` }}>
-                <input type="checkbox" checked={activo} onChange={e=>setActivo(e.target.checked)} style={{ width:'16px', height:'16px', accentColor:C.amber }} />
-                <span style={{ fontSize:'13px', fontWeight:600, color:C.text }}>Mostrar tarjeta en el inicio</span>
-              </label>
-
-              <div>
-                <Label>Nombre del plato</Label>
-                <input placeholder="Ej: Cazuela de Vacuno" value={nombre} onChange={e=>setNombre(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
-              </div>
-              <div>
-                <Label>Descripción</Label>
-                <textarea placeholder="Breve descripción (1-2 líneas)" value={descripcion} onChange={e=>setDescripcion(e.target.value)} rows={3} style={{ ...inputStyle, resize:'none' }} onFocus={onFieldFocus} onBlur={onFieldBlur} />
-              </div>
-              <div>
-                <Label>Precio (opcional)</Label>
-                <input placeholder="Ej: $7.200" value={precio} onChange={e=>setPrecio(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+              <Label>Platos del Día (hasta 6)</Label>
+              <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+                {PLATO_DEL_DIA_ROW_IDS.map((rowId, i) => (
+                  <PromoRowEditor key={rowId} rowId={rowId} title={`Plato ${i + 1}`} />
+                ))}
               </div>
 
-              <button onClick={handleSave} disabled={saveState==='saving' || !nombre.trim()}
-                style={{ padding:'13px', borderRadius:'14px', background:C.amber, color:'white', fontWeight:700, fontSize:'14px', border:'none', cursor:'pointer', fontFamily:'inherit', opacity: (saveState==='saving' || !nombre.trim()) ? 0.4 : 1, transition:'opacity 0.2s' }}>
-                {saveState==='saving' ? 'Guardando…' : 'Guardar cambios'}
-              </button>
-              {saveState==='saved' && <p style={{ fontSize:'12px', color:'#34D399', textAlign:'center' }}>Guardado ✓ — ya está visible para todos los visitantes.</p>}
-              {saveState==='error' && <p style={{ fontSize:'12px', color:'#F87171', textAlign:'center' }}>No se pudo guardar: {saveError || 'error desconocido'}</p>}
+              <Divider />
+
+              <Label>Promo Pizza del Mes</Label>
+              <PromoRowEditor rowId={PROMO_PIZZA_DEL_MES_ROW_ID} title="Pizza del Mes" defaultOpen />
 
               <Divider />
               <button onClick={handleLogout} style={{ padding:'12px', borderRadius:'14px', background:'none', color:C.muted, fontWeight:600, fontSize:'13px', border:`1px solid ${C.border}`, cursor:'pointer', fontFamily:'inherit' }}>
@@ -719,7 +788,8 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false)
   const [search, setSearch]   = useState('')
   const [scrolled, setScrolled] = useState(false)
-  const [platoDelDia, setPlatoDelDia] = useState<PlatoDelDia>({ activo: false, nombre: '', descripcion: '', precio: '' })
+  const [platosDelDia, setPlatosDelDia] = useState<PlatoDelDia[]>(PLATO_DEL_DIA_ROW_IDS.map(() => ({ activo: false, nombre: '', descripcion: '', precio: '' })))
+  const [pizzaDelMes, setPizzaDelMes] = useState<PlatoDelDia>({ activo: false, nombre: '', descripcion: '', precio: '' })
   const [adminOpen, setAdminOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const st = getStatus()
@@ -732,9 +802,15 @@ export default function App() {
 
   useEffect(() => {
     if (!isAppwriteConfigured) return
-    tablesDB.getRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId: PLATO_DEL_DIA_ROW_ID })
-      .then(row => setPlatoDelDia({ activo: Boolean(row.activo), nombre: row.nombre ?? '', descripcion: row.descripcion ?? '', precio: row.precio ?? '' }))
-      .catch(() => { /* no hay plato cargado todavía — la tarjeta se mantiene oculta */ })
+    const toPromo = (row: PlatoDelDiaRow): PlatoDelDia => ({ activo: Boolean(row.activo), nombre: row.nombre ?? '', descripcion: row.descripcion ?? '', precio: row.precio ?? '' })
+
+    Promise.allSettled(
+      PLATO_DEL_DIA_ROW_IDS.map(rowId => tablesDB.getRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId }))
+    ).then(results => setPlatosDelDia(results.map(r => r.status === 'fulfilled' ? toPromo(r.value) : { activo:false, nombre:'', descripcion:'', precio:'' })))
+
+    tablesDB.getRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId: PROMO_PIZZA_DEL_MES_ROW_ID })
+      .then(row => setPizzaDelMes(toPromo(row)))
+      .catch(() => { /* no hay promo cargada todavía — la tarjeta se mantiene oculta */ })
   }, [])
 
   const addToCart = (item: MenuItem, variant?: 'individual'|'grande') => {
@@ -852,7 +928,10 @@ export default function App() {
             </div>
           </div>
 
-          <PlatoDelDiaCard plato={platoDelDia} />
+          <div className="lg:absolute lg:top-[84px] lg:right-8 lg:w-[380px]" style={{ marginTop:'32px', position:'relative', display:'flex', flexDirection:'column', gap:'16px' }}>
+            <PromoCard promo={pizzaDelMes} emoji="🍕" title="Pizza del Mes" subtitle="Promoción especial de este mes" ribbon="MES" />
+            <PlatosDelDiaCard platos={platosDelDia} />
+          </div>
 
           {/* Bottom stats */}
           <div style={{ marginTop:'64px', paddingTop:'32px', borderTop:`1px solid ${C.border}`, display:'flex', gap:'48px', flexWrap:'wrap' }}>
@@ -951,7 +1030,16 @@ export default function App() {
               Arcos de piedra natural, vigas de madera noble y una vitrina de pastelería artesanal que te invita a quedarte.
             </p>
           </Reveal>
+        </div>
 
+        {/* Panorámica de la terraza — muros con fotografías de paisajes que le dan identidad al espacio. Full-bleed: ignora el maxWidth de la sección para ocupar todo el ancho de la ventana */}
+        <Reveal style={{ position:'relative', width:'100vw', left:'50%', transform:'translateX(-50%)', overflow:'hidden', aspectRatio:'3 / 1', background:C.faint, marginBottom:'48px' }}>
+          <img src="/images/terraza-historia.png" alt="Terraza de OIKO'S con fotografías de paisajes en los muros" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
+          <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(7,6,10,0.65) 0%, transparent 45%)', pointerEvents:'none' }} />
+          <p className="serif" style={{ position:'absolute', bottom:'20px', left:'32px', right:'32px', fontSize:'clamp(16px,2.4vw,24px)', fontWeight:700, color:'white', maxWidth:'1200px', margin:'0 auto' }}>Nuestra Terraza — Rincones con Historia</p>
+        </Reveal>
+
+        <div style={{ position:'relative', maxWidth:'1200px', margin:'0 auto' }}>
           {/* Photo grid — all three shown together, same 3:4 aspect as the source photos so nothing gets cropped */}
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:'16px' }}>
             {GALLERY.map(img => (
