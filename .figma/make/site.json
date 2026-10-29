@@ -13,5 +13,9 @@
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
+  },
+  "language": "es-CL",
+  "customScripts": {
+    "headEnd": "<meta name=\"theme-color\" content=\"#07060A\" />\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Restaurant\",\"name\":\"OIKO'S\",\"description\":\"OIKO'S — Sabor y tradición molinense. Churrascos, pizzas, cafetería y almuerzos caseros en Membrillar 1214, Molina.\",\"servesCuisine\":[\"Chilena\",\"Pizzas\",\"Cafetería\",\"Sándwiches\"],\"priceRange\":\"$$\",\"acceptsReservations\":true,\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"Membrillar 1214\",\"addressLocality\":\"Molina\",\"addressRegion\":\"Maule\",\"addressCountry\":\"CL\"},\"hasMap\":\"https://maps.google.com/?q=Membrillar+1214+Molina+Chile\",\"openingHoursSpecification\":[{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":[\"Monday\",\"Tuesday\"],\"opens\":\"09:00\",\"closes\":\"23:00\"},{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":[\"Wednesday\",\"Thursday\"],\"opens\":\"09:00\",\"closes\":\"23:59\"},{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":[\"Friday\",\"Saturday\"],\"opens\":\"09:00\",\"closes\":\"01:00\"},{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":[\"Sunday\"],\"opens\":\"17:00\",\"closes\":\"23:00\"}]}</script>"
   }
 }
