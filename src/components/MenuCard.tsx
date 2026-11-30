@@ -46,8 +46,8 @@ export default function MenuCard({ item, cart, onAdd, onQty }: {
     <div style={{ borderRadius:'20px', overflow:'hidden', background:C.surface, border:`1px solid ${C.border}`, transition:'all 0.22s', cursor:'default', display:'flex', flexDirection:'column', opacity: item.agotado ? 0.6 : 1 }}
       onMouseEnter={e=>{e.currentTarget.style.borderColor='rgba(196,125,59,0.25)';e.currentTarget.style.transform='translateY(-3px)'}}
       onMouseLeave={e=>{e.currentTarget.style.borderColor=C.border;e.currentTarget.style.transform='translateY(0)'}}>
-      <div style={{ position:'relative', height:'190px', overflow:'hidden', flexShrink:0, background:C.faint, backgroundImage:`url(${oikosWatermark})`, backgroundRepeat:'repeat', backgroundSize:'110px 50px', backgroundPosition:'center' }}>
-        <img src={item.image} alt={item.name} loading="lazy" decoding="async" style={{ width:'100%', height:'100%', objectFit:'contain', objectPosition:'center' }} />
+      <div style={{ position:'relative', height:'220px', overflow:'hidden', flexShrink:0, background:C.faint, backgroundImage:`url(${oikosWatermark})`, backgroundRepeat:'repeat', backgroundSize:'110px 50px', backgroundPosition:'center' }}>
+        <img src={item.image} alt={item.name} loading="lazy" decoding="async" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center' }} />
       </div>
       <div style={{ padding:'20px', display:'flex', flexDirection:'column', flex:1 }}>
         <p className="serif" style={{ fontSize:'16px', fontWeight:700, color:C.text, marginBottom:'6px' }}>{item.name}</p>
