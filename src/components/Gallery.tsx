@@ -1,46 +1,41 @@
 import { C } from '@/theme'
-import { GALLERY } from '@/data/carta'
-import { Label, Reveal, SectionOrnament, SectionBackdrop } from '@/components/ui'
+import { SectionTitle } from '@/components/ui'
+
+const PHOTOS = [
+  { url:'/images/pasteleria.webp',      label:'La vitrina de pastelería' },
+  { url:'/images/general-mesas.webp',   label:'El comedor, bajo las vigas de madera' },
+  { url:'/images/entrada-terraza.webp', label:'La entrada de piedra hacia la terraza' },
+]
 
 export default function Gallery() {
   return (
-    <section id="galeria" style={{ position:'relative', padding:'80px 32px', background:C.surface, overflowX:'clip' }}>
-      <SectionBackdrop blobPosition="bottom-left" />
-      <div style={{ position:'relative', maxWidth:'1200px', margin:'0 auto' }}>
-        <SectionOrnament />
-        <div style={{ height:'40px' }} />
-        <Reveal style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', alignItems:'end', gap:'24px', marginBottom:'48px' }}>
-          <div>
-            <Label>Nuestro Espacio</Label>
-            <h2 className="serif" style={{ fontSize:'clamp(2rem,4vw,3.5rem)', fontWeight:900, letterSpacing:'-0.03em', color:C.text, lineHeight:1 }}>Tradición y Calidez</h2>
-          </div>
-          <p style={{ fontSize:'14px', lineHeight:1.7, color:C.muted }}>
-            Arcos de piedra natural, vigas de madera noble y una vitrina de pastelería artesanal que te invita a quedarte.
-          </p>
-        </Reveal>
-      </div>
-
-      {/* Panorámica de la terraza — muros con fotografías de paisajes que le dan identidad al espacio. Full-bleed: ignora el maxWidth de la sección para ocupar todo el ancho de la ventana */}
-      <Reveal style={{ position:'relative', width:'100vw', left:'50%', transform:'translateX(-50%)', overflow:'hidden', aspectRatio:'3 / 1', background:C.faint, marginBottom:'48px' }}>
-        <img src="/images/terraza-historia.webp" alt="Terraza de OIKO'S con fotografías de paisajes en los muros" loading="lazy" decoding="async" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
-        <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(7,6,10,0.65) 0%, transparent 45%)', pointerEvents:'none' }} />
-        <p className="serif" style={{ position:'absolute', bottom:'20px', left:'32px', right:'32px', fontSize:'clamp(16px,2.4vw,24px)', fontWeight:700, color:'white', maxWidth:'1200px', margin:'0 auto' }}>Nuestra Terraza — Rincones con Historia</p>
-      </Reveal>
-
-      <div style={{ position:'relative', maxWidth:'1200px', margin:'0 auto' }}>
-        {/* Photo grid — all three shown together, same 3:4 aspect as the source photos so nothing gets cropped */}
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:'16px' }}>
-          {GALLERY.map(img => (
-            <div key={img.url} style={{ position:'relative', borderRadius:'24px', overflow:'hidden', aspectRatio:'3 / 4', background:C.faint }}>
-              <img src={img.url} alt={img.label} loading="lazy" decoding="async" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block', transition:'transform 0.5s' }}
-                onMouseEnter={e=>(e.currentTarget.style.transform='scale(1.05)')}
-                onMouseLeave={e=>(e.currentTarget.style.transform='scale(1)')} />
-              <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(7,6,10,0.6) 0%, transparent 45%)', pointerEvents:'none' }} />
-              <p className="serif" style={{ position:'absolute', bottom:'20px', left:'20px', right:'20px', fontSize:'18px', fontWeight:700, color:'white' }}>{img.label}</p>
-            </div>
+    <section id="galeria" style={{ background:C.surface, borderTop:`1px solid ${C.border}` }}>
+      <div style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(48px,7vw,88px) clamp(16px,4vw,32px)' }}>
+        <SectionTitle title="El local">
+          Muros de piedra, vigas de pino y una terraza con fotos de paisajes del Maule.
+        </SectionTitle>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap:'20px' }}>
+          {PHOTOS.map(p => (
+            <figure key={p.url}>
+              <img src={p.url} alt={p.label} loading="lazy" decoding="async" style={{ width:'100%', aspectRatio:'3 / 4', objectFit:'cover', borderRadius:'10px', display:'block', background:C.faint }} />
+              <figcaption style={{ marginTop:'10px', fontSize:'16px', color:C.muted }}>{p.label}</figcaption>
+            </figure>
           ))}
         </div>
       </div>
     </section>
+  )
+}
+
+// Panorámica de la terraza a todo el ancho, bajo la portada
+export function Panorama() {
+  return (
+    <figure style={{ margin:0 }}>
+      <img src="/images/terraza-historia.webp" alt="Panorámica de la terraza de OIKO'S, con fotos de paisajes en los muros" loading="lazy" decoding="async"
+        style={{ width:'100%', height:'clamp(170px, 26vw, 360px)', objectFit:'cover', display:'block' }} />
+      <figcaption style={{ maxWidth:'1180px', margin:'0 auto', padding:'10px clamp(16px,4vw,32px) 0', fontSize:'15px', color:C.muted }}>
+        La terraza de OIKO'S
+      </figcaption>
+    </figure>
   )
 }

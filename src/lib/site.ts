@@ -32,14 +32,23 @@ const SCHEDULE: Record<number, [open: number, close: number]> = {
   6: [9 * 60, 25 * 60],
 }
 
-export const HORARIOS: [string, string][] = [
-  ['Lunes y Martes', '09:00 – 23:00'],
-  ['Miércoles y Jueves', '09:00 – 00:00'],
-  ['Viernes y Sábado', '09:00 – 01:00 AM'],
-  ['Domingo', '17:00 – 23:00'],
+// Filas de la tabla de horario; `days` son los getDay() que cubre cada fila (para destacar hoy)
+export const HORARIOS: { label: string; hours: string; days: number[] }[] = [
+  { label: 'Lunes y martes', hours: '09:00 – 23:00', days: [1, 2] },
+  { label: 'Miércoles y jueves', hours: '09:00 – 00:00', days: [3, 4] },
+  { label: 'Viernes y sábado', hours: '09:00 – 01:00', days: [5, 6] },
+  { label: 'Domingo', hours: '17:00 – 23:00', days: [0] },
 ]
 
+export const HAPPY_HOUR = 'Happy hour de lunes a viernes, de 18:00 a 20:00'
+
 const hhmm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
+
+// "de 09:00 a 23:00" para el día indicado
+export function hoursOf(day = new Date().getDay()) {
+  const [open, close] = SCHEDULE[day]
+  return `de ${hhmm(open)} a ${hhmm(close)}`
+}
 
 export function getStatus(now = new Date()) {
   const d = now.getDay(), m = now.getHours() * 60 + now.getMinutes()

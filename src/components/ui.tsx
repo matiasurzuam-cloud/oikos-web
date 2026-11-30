@@ -1,69 +1,33 @@
-import { useState, useEffect, useRef, type ReactNode, type CSSProperties } from 'react'
-import oikosWatermark from '@/imports/oikos-logo-watermark.png'
+import type { CSSProperties, ReactNode } from 'react'
 import { C } from '@/theme'
 
 // ─── Small reusables ───────────────────────────────────────────────────────────
+// Etiqueta de campo de formulario (en minúscula normal, sin versalitas)
 export const Label = ({ children }: { children: string }) => (
-  <p style={{ color: C.amber, fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '12px' }}>
-    {children}
-  </p>
+  <p style={{ color: C.text, fontSize: '14px', fontWeight: 700, marginBottom: '6px' }}>{children}</p>
 )
 
 export const Divider = () => <div style={{ height: '1px', background: C.border, width: '100%' }} />
 
+// Título de sección: serifa grande + bajada opcional, alineado a la izquierda
+export function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div style={{ marginBottom: '32px', maxWidth: '640px' }}>
+      <h2 className="serif" style={{ fontSize: 'clamp(2rem, 4.2vw, 3rem)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.01em', color: C.text }}>{title}</h2>
+      {children && <p style={{ marginTop: '12px', fontSize: '18px', color: C.muted, lineHeight: 1.55 }}>{children}</p>}
+    </div>
+  )
+}
+
 // Estilo compartido de los campos de formulario (reservas, carrito, admin)
 export const inputStyle: CSSProperties = {
-  width: '100%', padding: '12px 16px', borderRadius: '12px',
-  background: C.faint, border: `1px solid ${C.border}`,
-  color: C.text, fontSize: '14px', outline: 'none',
-  fontFamily: 'inherit', transition: 'border-color 0.2s',
+  width: '100%', padding: '12px 14px', borderRadius: '8px',
+  background: C.surface, border: `1px solid ${C.border}`,
+  color: C.text, fontSize: '16px', outline: 'none',
+  fontFamily: 'inherit', transition: 'border-color 0.15s',
 }
-export const onFieldFocus = (e: { target: { style: { borderColor: string } } }) => (e.target.style.borderColor = C.amber)
+export const onFieldFocus = (e: { target: { style: { borderColor: string } } }) => (e.target.style.borderColor = C.pino)
 export const onFieldBlur  = (e: { target: { style: { borderColor: string } } }) => (e.target.style.borderColor = C.border)
-
-// Aparece con un fade + slide-up sutil cuando entra al viewport (una sola vez)
-export function Reveal({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setVisible(true); obs.disconnect() }
-    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' })
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
-  return <div ref={ref} className={`reveal ${visible ? 'is-visible' : ''}${className ? ' ' + className : ''}`} style={style}>{children}</div>
-}
-
-// Separador decorativo entre secciones: línea con degradado + ✦, para no dejar
-// el límite entre dos bloques como un corte plano de color sólido
-export function SectionOrnament() {
-  return (
-    <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'18px', padding:'0 32px' }} aria-hidden="true">
-      <span style={{ height:'1px', width:'96px', maxWidth:'20vw', background:'linear-gradient(to right, transparent, rgba(196,125,59,0.5))' }} />
-      <span style={{ color:C.amber, fontSize:'13px' }}>✦</span>
-      <span style={{ height:'1px', width:'96px', maxWidth:'20vw', background:'linear-gradient(to left, transparent, rgba(196,125,59,0.5))' }} />
-    </div>
-  )
-}
-
-// Capa de fondo compartida (textura de marca + resplandores difusos) para que las
-// secciones con harto espacio vacío no se sientan planas. Va como primer hijo de
-// una sección con position:relative — el contenido real (que va después en el DOM)
-// pinta encima sin necesitar z-index explícito.
-export function SectionBackdrop({ blobPosition = 'top-right' }: { blobPosition?: 'top-right' | 'bottom-left' }) {
-  const blobStyle: CSSProperties = blobPosition === 'top-right'
-    ? { top: '-10%', right: '-8%' }
-    : { bottom: '-10%', left: '-8%' }
-  return (
-    <div style={{ position:'absolute', inset:0, overflow:'hidden', pointerEvents:'none' }} aria-hidden="true">
-      <div style={{ position:'absolute', inset:0, backgroundImage:`url(${oikosWatermark})`, backgroundRepeat:'repeat', backgroundSize:'130px 60px', opacity:0.05 }} />
-      <div style={{ position:'absolute', width:'46vw', height:'46vw', maxWidth:'620px', maxHeight:'620px', borderRadius:'50%', background:'radial-gradient(circle, rgba(196,125,59,0.14), transparent 70%)', filter:'blur(10px)', ...blobStyle }} />
-    </div>
-  )
-}
 
 export function WhatsAppIcon({ size = 18 }: { size?: number }) {
   return (

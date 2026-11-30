@@ -43,7 +43,7 @@ function PromoRowEditor({ rowId, title, defaultOpen }: { rowId: string; title: s
     <div style={{ borderRadius:'16px', border:`1px solid ${C.border}`, overflow:'hidden' }}>
       <button onClick={() => setOpen(o => !o)} style={{ width:'100%', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'12px', padding:'14px 16px', background: activo ? C.amberDim : 'transparent', border:'none', cursor:'pointer', fontFamily:'inherit' }}>
         <span style={{ display:'flex', alignItems:'center', gap:'10px', minWidth:0 }}>
-          <span style={{ width:'8px', height:'8px', borderRadius:'50%', background: activo ? '#34D399' : C.faint, flexShrink:0 }} />
+          <span style={{ width:'8px', height:'8px', borderRadius:'50%', background: activo ? '#2E7D4F' : C.faint, flexShrink:0 }} />
           <span style={{ fontSize:'13px', fontWeight:700, color:C.text }}>{title}</span>
           {nombre.trim() && <span style={{ fontSize:'12px', color:C.muted, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>· {nombre}</span>}
         </span>
@@ -52,7 +52,7 @@ function PromoRowEditor({ rowId, title, defaultOpen }: { rowId: string; title: s
 
       {open && (
         <div style={{ padding:'16px', display:'flex', flexDirection:'column', gap:'14px', borderTop:`1px solid ${C.border}` }}>
-          <label style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 16px', borderRadius:'12px', cursor:'pointer', background: activo ? C.amberDim : C.faint, border:`1px solid ${activo ? 'rgba(196,125,59,0.3)' : C.border}` }}>
+          <label style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 16px', borderRadius:'12px', cursor:'pointer', background: activo ? C.amberDim : C.faint, border:`1px solid ${activo ? 'rgba(122,31,43,0.3)' : C.border}` }}>
             <input type="checkbox" checked={activo} onChange={e=>setActivo(e.target.checked)} style={{ width:'16px', height:'16px', accentColor:C.amber }} />
             <span style={{ fontSize:'13px', fontWeight:600, color:C.text }}>Mostrar esta tarjeta en el inicio</span>
           </label>
@@ -74,8 +74,8 @@ function PromoRowEditor({ rowId, title, defaultOpen }: { rowId: string; title: s
             style={{ padding:'12px', borderRadius:'12px', background:C.amber, color:'white', fontWeight:700, fontSize:'13px', border:'none', cursor:'pointer', fontFamily:'inherit', opacity: (saveState==='saving' || !nombre.trim()) ? 0.4 : 1, transition:'opacity 0.2s' }}>
             {saveState==='saving' ? 'Guardando…' : 'Guardar cambios'}
           </button>
-          {saveState==='saved' && <p style={{ fontSize:'12px', color:'#34D399', textAlign:'center' }}>Guardado ✓ — ya está visible para todos los visitantes.</p>}
-          {saveState==='error' && <p style={{ fontSize:'12px', color:'#F87171', textAlign:'center' }}>No se pudo guardar: {saveError || 'error desconocido'}</p>}
+          {saveState==='saved' && <p style={{ fontSize:'12px', color:'#2E7D4F', textAlign:'center' }}>Guardado ✓ — ya está visible para todos los visitantes.</p>}
+          {saveState==='error' && <p style={{ fontSize:'12px', color:C.red, textAlign:'center' }}>No se pudo guardar: {saveError || 'error desconocido'}</p>}
         </div>
       )}
     </div>
@@ -128,7 +128,7 @@ function CartaItemEditor({ item, override, onSaved }: { item: RawMenuItem; overr
       </div>
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'10px' }}>
         <label style={{ display:'flex', alignItems:'center', gap:'8px', cursor:'pointer', fontSize:'12px', color:C.text }}>
-          <input type="checkbox" checked={agotado} onChange={e=>setAgotado(e.target.checked)} style={{ accentColor:'#F87171' }} />
+          <input type="checkbox" checked={agotado} onChange={e=>setAgotado(e.target.checked)} style={{ accentColor:C.red }} />
           Agotado
         </label>
         <button onClick={handleSave} disabled={saveState==='saving'} style={{ padding:'8px 16px', borderRadius:'10px', background:C.amber, color:'white', fontWeight:700, fontSize:'12px', border:'none', cursor:'pointer', fontFamily:'inherit', opacity: saveState==='saving' ? 0.4 : 1 }}>
@@ -144,7 +144,7 @@ function CartaEditor({ overrides, onChange }: { overrides: CartaOverrides; onCha
   const items = CARTA.find(c => c.slug === cat)?.items ?? []
   return (
     <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
-      <select value={cat} onChange={e=>setCat(e.target.value)} style={{ ...inputStyle, colorScheme:'dark' }}>
+      <select value={cat} onChange={e=>setCat(e.target.value)} style={{ ...inputStyle, colorScheme:'light' }}>
         {CATS.map(c => <option key={c.key} value={c.key}>{c.icon} {c.label}</option>)}
       </select>
       {items.map(item => (
@@ -195,11 +195,11 @@ export default function AdminDrawer({ onClose, cartaOverrides, onCartaChange }: 
 
   return (
     <div style={{ position:'fixed', inset:0, zIndex:50, display:'flex', justifyContent:'flex-end' }}>
-      <div style={{ position:'absolute', inset:0, background:'rgba(7,6,10,0.75)', backdropFilter:'blur(12px)' }} onClick={onClose} />
+      <div style={{ position:'absolute', inset:0, background:'rgba(35,32,28,0.55)', backdropFilter:'blur(4px)' }} onClick={onClose} />
       <div style={{ position:'relative', width:'100%', maxWidth:'420px', display:'flex', flexDirection:'column', background:C.surface, borderLeft:`1px solid ${C.border}` }}>
 
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'24px', borderBottom:`1px solid ${C.border}` }}>
-          <p className="serif" style={{ fontSize:'20px', fontWeight:700, color:C.text }}>Panel Admin</p>
+          <p className="serif" style={{ fontSize:'24px', fontWeight:800, color:C.text }}>Panel admin</p>
           <button onClick={onClose} aria-label="Cerrar" style={{ width:'36px', height:'36px', borderRadius:'50%', background:C.faint, border:'none', cursor:'pointer', color:C.muted, display:'flex', alignItems:'center', justifyContent:'center' }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
@@ -208,8 +208,8 @@ export default function AdminDrawer({ onClose, cartaOverrides, onCartaChange }: 
         <div style={{ flex:1, overflowY:'auto', padding:'24px', display:'flex', flexDirection:'column', gap:'16px' }}>
 
           {!isAppwriteConfigured && (
-            <div style={{ padding:'14px 16px', borderRadius:'12px', background:'rgba(239,68,68,0.08)', border:'1px solid rgba(239,68,68,0.2)' }}>
-              <p style={{ fontSize:'13px', color:'#F87171', lineHeight:1.5 }}>
+            <div style={{ padding:'14px 16px', borderRadius:'12px', background:'rgba(179,38,30,0.06)', border:'1px solid rgba(179,38,30,0.25)' }}>
+              <p style={{ fontSize:'13px', color:C.red, lineHeight:1.5 }}>
                 Appwrite no está configurado todavía. Agrega <code>VITE_APPWRITE_ENDPOINT</code>, <code>VITE_APPWRITE_PROJECT_ID</code>, <code>VITE_APPWRITE_DATABASE_ID</code> y <code>VITE_APPWRITE_COLLECTION_ID</code> en tu archivo <code>.env</code> (mira <code>.env.example</code>) y reinicia el servidor.
               </p>
             </div>
@@ -222,7 +222,7 @@ export default function AdminDrawer({ onClose, cartaOverrides, onCartaChange }: 
               <Label>Iniciar sesión</Label>
               <input type="email" placeholder="Correo" value={email} onChange={e=>setEmail(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} autoComplete="username" />
               <input type="password" placeholder="Contraseña" value={password} onChange={e=>setPassword(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} autoComplete="current-password" />
-              {authError && <p style={{ fontSize:'12px', color:'#F87171' }}>{authError}</p>}
+              {authError && <p style={{ fontSize:'12px', color:C.red }}>{authError}</p>}
               <button type="submit" disabled={loggingIn || !email.trim() || !password.trim()}
                 style={{ padding:'13px', borderRadius:'14px', background:C.amber, color:'white', fontWeight:700, fontSize:'14px', border:'none', cursor:'pointer', fontFamily:'inherit', opacity: (loggingIn || !email.trim() || !password.trim()) ? 0.4 : 1, transition:'opacity 0.2s' }}>
                 {loggingIn ? 'Ingresando…' : 'Iniciar sesión'}
@@ -255,7 +255,7 @@ export default function AdminDrawer({ onClose, cartaOverrides, onCartaChange }: 
 
               {tab==='carta' && (isCartaConfigured
                 ? <CartaEditor overrides={cartaOverrides} onChange={onCartaChange} />
-                : <p style={{ fontSize:'13px', color:'#F87171', lineHeight:1.5 }}>Falta crear la tabla de carta en Appwrite y agregar <code>VITE_APPWRITE_CARTA_TABLE_ID</code> (mira <code>.env.example</code>).</p>
+                : <p style={{ fontSize:'13px', color:C.red, lineHeight:1.5 }}>Falta crear la tabla de carta en Appwrite y agregar <code>VITE_APPWRITE_CARTA_TABLE_ID</code> (mira <code>.env.example</code>).</p>
               )}
 
               <Divider />

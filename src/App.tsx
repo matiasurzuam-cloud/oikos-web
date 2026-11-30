@@ -2,14 +2,14 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { C } from '@/theme'
 import { getStatus, fmt, whatsappUrl } from '@/lib/site'
 import { tablesDB, isAppwriteConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PLATO_DEL_DIA_ROW_IDS, PROMO_PIZZA_DEL_MES_ROW_ID, fetchCartaOverrides } from '@/lib/appwrite'
-import { buildMenu, MARQUEE, type MenuItem, type CartItem, type CartaOverrides } from '@/data/carta'
+import { buildMenu, type MenuItem, type CartItem, type CartaOverrides } from '@/data/carta'
 import { EMPTY_PROMO, type PlatoDelDia, type PlatoDelDiaRow } from '@/components/Promos'
 import { WhatsAppIcon } from '@/components/ui'
 import Nav from '@/components/Nav'
 import Hero from '@/components/Hero'
 import MenuSection from '@/components/MenuSection'
 import ReservationSection from '@/components/ReservationSection'
-import Gallery from '@/components/Gallery'
+import Gallery, { Panorama } from '@/components/Gallery'
 import Horarios from '@/components/Horarios'
 import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
@@ -88,25 +88,14 @@ export default function App() {
   const cartTotal = cart.reduce((s,i)=>s+i.unitPrice*i.qty,0)
 
   return (
-    <div style={{ minHeight:'100vh', background:C.bg, color:C.text, fontFamily:"'Plus Jakarta Sans',system-ui,sans-serif" }}>
+    <div style={{ minHeight:'100vh', background:C.bg, color:C.text }}>
 
       <Nav status={st} cartCount={cartCount} cartTotal={cartTotal} onOpenCart={()=>setCartOpen(true)} />
 
       <main>
-        <Hero onVerMenu={()=>menuRef.current?.scrollIntoView({behavior:'smooth'})} pizzaDelMes={pizzaDelMes} platosDelDia={platosDelDia} />
-
-        {/* ── MARQUEE ───────────────────────────────────────────────────────── */}
-        <div aria-hidden="true" style={{ overflow:'hidden', borderTop:`1px solid ${C.border}`, borderBottom:`1px solid ${C.border}`, padding:'18px 0', background:C.surface }}>
-          <div className="marquee" style={{ display:'flex', gap:'40px', width:'max-content', whiteSpace:'nowrap' }}>
-            {[...MARQUEE,...MARQUEE,...MARQUEE].map((t,i)=>(
-              <span key={i} style={{ display:'flex', alignItems:'center', gap:'40px' }}>
-                <span style={{ fontSize:'12px', fontWeight:600, letterSpacing:'0.1em', textTransform:'uppercase', color:C.muted }}>{t}</span>
-                <span style={{ color:C.amber, fontSize:'10px' }}>✦</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
+        <Hero onVerMenu={()=>menuRef.current?.scrollIntoView({behavior:'smooth'})} pizzaDelMes={pizzaDelMes} platosDelDia={platosDelDia} open={st.open} />
+        <Panorama />
+        <div style={{ height:'clamp(40px,6vw,72px)' }} />
         <MenuSection menu={menu} cart={cart} onAdd={addToCart} onQty={handleQty} sectionRef={menuRef} />
         <ReservationSection />
         <Gallery />
@@ -115,21 +104,16 @@ export default function App() {
 
       <Footer />
 
-      {/* Floating buttons: WhatsApp siempre, carrito cuando tiene productos */}
+      {/* Botones flotantes: WhatsApp siempre, pedido cuando tiene productos */}
       {!cartOpen && (
-        <div style={{ position:'fixed', bottom:'24px', right:'24px', zIndex:30, display:'flex', alignItems:'center', gap:'12px' }}>
+        <div style={{ position:'fixed', bottom:'20px', right:'20px', zIndex:30, display:'flex', alignItems:'center', gap:'10px' }}>
           {cartCount>0 && (
-            <button onClick={()=>setCartOpen(true)} style={{ display:'flex', alignItems:'center', gap:'10px', padding:'14px 22px', borderRadius:'999px', background:C.amber, color:'white', border:'none', cursor:'pointer', fontWeight:700, fontSize:'14px', fontFamily:'inherit', boxShadow:'0 8px 32px rgba(196,125,59,0.35)', transition:'transform 0.2s' }}
-              onMouseEnter={e=>(e.currentTarget.style.transform='translateY(-2px)')}
-              onMouseLeave={e=>(e.currentTarget.style.transform='translateY(0)')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.98-1.68L21 6H6"/></svg>
-              {cartCount} ítems · {fmt(cartTotal)}
+            <button onClick={()=>setCartOpen(true)} className="btn btn-primary" style={{ borderRadius:'999px', boxShadow:'0 8px 24px rgba(122,31,43,0.3)' }}>
+              Ver pedido <span className="num">{fmt(cartTotal)}</span>
             </button>
           )}
-          <a href={whatsappUrl("¡Hola OIKO'S! Tengo una consulta.")} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"
-            style={{ width:'54px', height:'54px', borderRadius:'50%', background:'#25D366', color:'white', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 8px 28px rgba(37,211,102,0.35)', transition:'transform 0.2s', flexShrink:0 }}
-            onMouseEnter={e=>(e.currentTarget.style.transform='translateY(-2px)')}
-            onMouseLeave={e=>(e.currentTarget.style.transform='translateY(0)')}>
+          <a href={whatsappUrl("¡Hola OIKO'S! Tengo una consulta.")} target="_blank" rel="noopener noreferrer" aria-label="Escribir al local por WhatsApp"
+            style={{ width:'54px', height:'54px', borderRadius:'50%', background:'#25D366', color:'white', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 6px 20px rgba(0,0,0,0.18)', flexShrink:0 }}>
             <WhatsAppIcon size={26} />
           </a>
         </div>

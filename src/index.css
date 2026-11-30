@@ -1,159 +1,103 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;0,800;1,400;1,500&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 @import 'tailwindcss';
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; }
+html { scroll-behavior: smooth; font-size: 16px; scroll-padding-top: 76px; }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  background: #07060A;
-  color: #EDE9E0;
+  font-family: 'Alegreya Sans', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  background: #F6F5F1;
+  color: #23201C;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-::-webkit-scrollbar { width: 3px; }
-::-webkit-scrollbar-track { background: #07060A; }
-::-webkit-scrollbar-thumb { background: #C47D3B; }
+.serif { font-family: 'Alegreya', Georgia, serif; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
 
-.serif { font-family: 'Playfair Display', Georgia, serif; }
+:focus-visible { outline: 2px solid #7A1F2B; outline-offset: 3px; border-radius: 4px; }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* ─── Botones ────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 24px; border-radius: 10px; cursor: pointer; text-decoration: none;
+  font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
-.marquee { animation: marquee 28s linear infinite; }
+.btn-primary { background: #7A1F2B; color: #fff; border: 1px solid #7A1F2B; }
+.btn-primary:hover { background: #63151F; border-color: #63151F; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: #23201C; border: 1px solid rgba(44,51,46,0.3); }
+.btn-ghost:hover { border-color: #23201C; }
 
-@keyframes in-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.in-up { animation: in-up 0.5s cubic-bezier(0.16,1,0.3,1) both; }
-
-.grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-}
-
-@keyframes plato-glow {
-  0%, 100% { box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(196,125,59,0.35), 0 0 30px rgba(196,125,59,0.15); }
-  50%      { box-shadow: 0 25px 70px rgba(0,0,0,0.5), 0 0 0 1px rgba(196,125,59,0.55), 0 0 55px rgba(196,125,59,0.35); }
-}
-.plato-glow { animation: plato-glow 3.5s ease-in-out infinite; }
-
-@keyframes plato-shimmer {
-  0%   { transform: translateX(-160%) skewX(-20deg); }
-  45%, 100% { transform: translateX(260%) skewX(-20deg); }
-}
-.plato-shimmer {
-  position: absolute; top: 0; left: 0; height: 100%; width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent);
-  animation: plato-shimmer 5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes plato-pulse-ring {
-  0%, 100% { box-shadow: 0 8px 20px rgba(196,125,59,0.4), 0 0 0 0 rgba(196,125,59,0.5); }
-  50%      { box-shadow: 0 8px 20px rgba(196,125,59,0.4), 0 0 0 9px rgba(196,125,59,0); }
-}
-.plato-pulse-ring { animation: plato-pulse-ring 2.5s ease-in-out infinite; }
-
-@keyframes plato-float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
-}
-.plato-float { animation: plato-float 4.5s ease-in-out infinite; }
-
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
-}
-.reveal.is-visible { opacity: 1; transform: translateY(0); }
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
-}
-
-/* ─── Tarjeta de carta con identidad OIKO'S ─────────────────────────────────── */
-.menu-card {
-  position: relative; display: flex; flex-direction: column; overflow: hidden;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #16120E 0%, #100E11 55%, #0D0B0E 100%);
-  border: 1px solid rgba(196,125,59,0.16);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), border-color 0.35s, box-shadow 0.35s;
-}
-.menu-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(196,125,59,0.45);
-  box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 40px rgba(196,125,59,0.12);
-}
-
-.menu-card__photo { position: relative; height: 230px; overflow: hidden; flex-shrink: 0; background: #1A1412; }
-.menu-card__photo > img:first-child {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-  filter: saturate(1.1) contrast(1.05) brightness(0.97) sepia(0.06);
-  transition: transform 0.9s cubic-bezier(0.16,1,0.3,1);
-}
-.menu-card:hover .menu-card__photo > img:first-child { transform: scale(1.07); }
-
-/* Viñeta cálida + fundido hacia el cuerpo de la tarjeta */
-.menu-card__vignette {
-  position: absolute; inset: 0; pointer-events: none;
+/* ─── Pizarra "Hoy" ──────────────────────────────────────────────────────── */
+.pizarra {
+  position: relative; border-radius: 6px; padding: 14px;
+  /* marco de pino: veta con franjas suaves */
   background:
-    radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(13,11,14,0.55) 100%),
-    linear-gradient(to bottom, rgba(13,11,14,0.35) 0%, transparent 22%, transparent 62%, #16120E 100%);
+    repeating-linear-gradient(92deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, #C88E52, #B07537);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 18px 40px rgba(44,51,46,0.22), 0 2px 6px rgba(44,51,46,0.18);
+}
+.pizarra__board {
+  position: relative; overflow: hidden; border-radius: 2px;
+  padding: clamp(22px, 4vw, 40px) clamp(20px, 4vw, 40px);
+  color: #EFEDE4;
+  background:
+    radial-gradient(ellipse 60% 40% at 25% 20%, rgba(239,237,228,0.07), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 80% 75%, rgba(239,237,228,0.05), transparent 70%),
+    #2C332E;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+}
+/* polvo de tiza */
+.pizarra__board::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.18; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.pizarra__leader { flex: 1; min-width: 14px; border-bottom: 2px dotted rgba(239,237,228,0.35); transform: translateY(-5px); }
+
+/* Única animación de la página: la pizarra se escribe línea por línea al cargar */
+@keyframes chalk-write {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.2; }
+  to   { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.chalk-line { animation: chalk-write 0.7s cubic-bezier(0.3,0.6,0.3,1) both; }
+
+/* ─── Carta ──────────────────────────────────────────────────────────────── */
+.menu-leader { flex: 1; min-width: 16px; border-bottom: 1px dotted rgba(192,132,70,0.7); transform: translateY(-5px); }
+.menu-row { display: grid; grid-template-columns: 76px 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid rgba(44,51,46,0.12); }
+.menu-row:first-child { border-top: none; }
+.menu-thumb {
+  width: 76px; height: 76px; padding: 0; border: none; border-radius: 10px; overflow: hidden; cursor: zoom-in;
+  background: #E9E6DF;
+}
+.menu-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cat-link {
+  display: block; width: 100%; text-align: left; padding: 7px 0 7px 14px; border: none; background: none; cursor: pointer;
+  font-family: inherit; font-size: 16px; color: #6B675F; border-left: 2px solid rgba(44,51,46,0.12);
+}
+.cat-link:hover { color: #23201C; }
+.cat-link[aria-current="true"] { color: #7A1F2B; font-weight: 700; border-left-color: #C08446; }
+.add-btn {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; color: #7A1F2B; border: 1px solid rgba(122,31,43,0.45); font-size: 20px; line-height: 1;
+}
+.add-btn:hover { background: #7A1F2B; color: #fff; }
+
+@media (max-width: 640px) {
+  .menu-row { grid-template-columns: 64px 1fr; gap: 12px; }
+  .menu-thumb { width: 64px; height: 64px; }
 }
 
-/* Marco fino tipo carta impresa con esquinas en ámbar */
-.menu-card__frame {
-  position: absolute; inset: 12px; border-radius: 14px; pointer-events: none;
-  border: 1px solid rgba(237,233,224,0.16);
-  transition: inset 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.5s;
-}
-.menu-card:hover .menu-card__frame { inset: 9px; border-color: rgba(237,233,224,0.28); }
-.menu-card__corner { position: absolute; width: 16px; height: 16px; border-color: #C47D3B; border-style: solid; border-width: 0; }
-.menu-card__corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 14px; }
-.menu-card__corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 14px; }
-.menu-card__corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 14px; }
-.menu-card__corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 14px; }
-
-/* Etiqueta de categoría y sello del logo sobre la foto */
-.menu-card__tag {
-  position: absolute; top: 22px; left: 22px;
-  padding: 5px 11px; border-radius: 999px;
-  background: rgba(13,11,14,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(196,125,59,0.35);
-  color: #EDE9E0; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-}
-.menu-card__stamp {
-  position: absolute; right: 22px; bottom: 18px; height: 30px; width: auto;
-  opacity: 0.75; pointer-events: none;
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
-}
-
-/* Cuerpo: marca de agua del logo + separador ornamental + líneas de precio punteadas */
-.menu-card__body { position: relative; padding: 18px 22px 22px; display: flex; flex-direction: column; flex: 1; }
-.menu-card__body > *:not(.menu-card__watermark) { position: relative; }
-.menu-card__watermark {
-  position: absolute; right: -28px; bottom: -14px; width: 190px; height: auto;
-  opacity: 0.045; transform: rotate(-12deg); pointer-events: none;
-}
-.menu-card__ornament { display: flex; align-items: center; gap: 10px; margin: 10px 0 10px; }
-.menu-card__ornament span { height: 1px; width: 28px; background: linear-gradient(to right, rgba(196,125,59,0.6), transparent); }
-.menu-card__ornament span:first-child { background: linear-gradient(to left, rgba(196,125,59,0.6), transparent); }
-.menu-card__ornament b { color: #C47D3B; font-size: 9px; font-weight: 400; }
-.menu-leader { flex: 1; min-width: 16px; border-bottom: 1px dotted rgba(196,125,59,0.45); transform: translateY(-4px); }
-
-.menu-add {
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer;
-  border-radius: 999px; font-weight: 600; font-family: inherit;
-  background: rgba(196,125,59,0.12); color: #C47D3B; border: 1px solid rgba(196,125,59,0.3);
-  transition: background 0.18s, color 0.18s;
-}
-.menu-add:hover { background: #C47D3B; color: white; }
+/* Foto en grande al tocar la miniatura (responde a una acción) */
+@keyframes zoom-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+.lightbox { animation: zoom-in 0.2s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-card, .menu-card__photo > img:first-child, .menu-card__frame { transition: none; }
-  .menu-card:hover, .menu-card:hover .menu-card__photo > img:first-child { transform: none; }
+  html { scroll-behavior: auto; }
+  .chalk-line, .lightbox { animation: none; }
 }

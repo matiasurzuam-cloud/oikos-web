@@ -100,10 +100,4 @@ export function buildMenu(overrides: CartaOverrides = {}): MenuItem[] {
   )
 }
 
-export const GALLERY = [
-  { url:'/images/general-mesas.webp',      label:'Comedor Principal'    },
-  { url:'/images/entrada-terraza.webp',    label:'Entrada y Terraza'    },
-  { url:'/images/pasteleria.webp',         label:'Pastelería Artesanal' },
-]
 
-export const MARQUEE = ['Artesanal','Molina · Chile','Masas Caseras','Cafetería de Autor','Pizzas al Horno','Happy Hour','Tradición Molinense']

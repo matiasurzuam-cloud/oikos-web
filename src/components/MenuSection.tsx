@@ -1,8 +1,33 @@
-import { useState, type Ref } from 'react'
+import { useState, useEffect, type Ref } from 'react'
 import { C } from '@/theme'
+import { HAPPY_HOUR } from '@/lib/site'
 import { CATS, type MenuItem, type CartItem } from '@/data/carta'
-import { Label, Reveal, SectionBackdrop } from '@/components/ui'
-import MenuCard from '@/components/MenuCard'
+import { SectionTitle } from '@/components/ui'
+import MenuRow from '@/components/MenuCard'
+
+// Foto del plato en grande al tocar la miniatura
+function Lightbox({ item, onClose }: { item: MenuItem; onClose: () => void }) {
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', fn)
+    return () => window.removeEventListener('keydown', fn)
+  }, [onClose])
+  return (
+    <div role="dialog" aria-modal="true" aria-label={item.name} onClick={onClose}
+      style={{ position:'fixed', inset:0, zIndex:60, background:'rgba(35,32,28,0.82)', display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}>
+      <figure className="lightbox" onClick={e => e.stopPropagation()} style={{ background:C.surface, borderRadius:'12px', overflow:'hidden', maxWidth:'min(560px, 100%)', width:'100%' }}>
+        <img src={item.image} alt={item.name} style={{ width:'100%', maxHeight:'70vh', objectFit:'cover', display:'block' }} />
+        <figcaption style={{ padding:'16px 18px', display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'16px' }}>
+          <div>
+            <p className="serif" style={{ fontSize:'22px', fontWeight:700 }}>{item.name}</p>
+            <p style={{ fontSize:'15px', color:C.muted, marginTop:'2px' }}>{item.description}</p>
+          </div>
+          <button onClick={onClose} className="btn btn-ghost" style={{ padding:'9px 14px', fontSize:'15px' }} autoFocus>Cerrar</button>
+        </figcaption>
+      </figure>
+    </div>
+  )
+}
 
 export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
   menu: MenuItem[]; cart: CartItem[]
@@ -10,72 +35,95 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
   onQty: (cartId: string, d: number) => void
   sectionRef: Ref<HTMLElement>
 }) {
-  const [cat, setCat]       = useState(CATS[0].key)
   const [search, setSearch] = useState('')
+  const [active, setActive] = useState(CATS[0].key)
+  const [zoom, setZoom] = useState<MenuItem | null>(null)
 
-  // Con búsqueda activa se busca en toda la carta, no solo en la categoría elegida
   const q = search.trim().toLowerCase()
-  const filtered = menu.filter(item =>
-    q ? (item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q)) : item.category===cat
-  )
+  const results = q ? menu.filter(i => i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q)) : []
+
+  // El índice marca la categoría que se está leyendo: la última cuyo título ya pasó bajo la cabecera
+  useEffect(() => {
+    if (q) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      let current = CATS[0].key
+      for (const c of CATS) {
+        const el = document.getElementById(`cat-${c.key}`)
+        if (el && el.getBoundingClientRect().top <= 200) current = c.key
+      }
+      setActive(current)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
+  }, [q])
+
+  const goTo = (key: string) => {
+    setSearch('')
+    requestAnimationFrame(() => document.getElementById(`cat-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
+
+  const rows = (items: MenuItem[]) => items.map(item => (
+    <MenuRow key={item.id} item={item} cart={cart} onAdd={onAdd} onQty={onQty} onZoom={setZoom} />
+  ))
 
   return (
-    <section id="menu" ref={sectionRef} style={{ position:'relative', padding:'80px 32px', background:C.bg, scrollMarginTop:'64px' }}>
-      <SectionBackdrop blobPosition="top-right" />
-      <div style={{ position:'relative', maxWidth:'1200px', margin:'0 auto' }}>
-
-        {/* Section header */}
-        <Reveal style={{ display:'flex', flexWrap:'wrap', alignItems:'flex-end', justifyContent:'space-between', gap:'24px', marginBottom:'48px' }}>
-          <div>
-            <Label>Carta Digital</Label>
-            <h2 className="serif" style={{ fontSize:'clamp(2rem,4vw,3.5rem)', fontWeight:900, letterSpacing:'-0.03em', color:C.text, lineHeight:1 }}>Nuestra Carta</h2>
-          </div>
-          <div style={{ position:'relative' }}>
-            <svg style={{ position:'absolute', left:'14px', top:'50%', transform:'translateY(-50%)', color:C.muted }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar en toda la carta…" aria-label="Buscar en la carta"
-              style={{ paddingLeft:'40px', paddingRight:'16px', paddingTop:'12px', paddingBottom:'12px', borderRadius:'999px', background:C.surface, border:`1px solid ${C.border}`, color:C.text, fontSize:'13px', outline:'none', fontFamily:'inherit', width:'240px', maxWidth:'100%', transition:'border-color 0.2s' }}
-              onFocus={e=>(e.target.style.borderColor=C.amber)} onBlur={e=>(e.target.style.borderColor=C.border)} />
-          </div>
-        </Reveal>
-
-        {/* Category tabs */}
-        {!q && (
-          <div style={{ display:'flex', gap:'6px', overflowX:'auto', paddingBottom:'4px', marginBottom:'40px', scrollbarWidth:'none' }}>
-            {CATS.map(c=>(
-              <button key={c.key} onClick={()=>setCat(c.key)} style={{ display:'flex', alignItems:'center', gap:'6px', padding:'9px 18px', borderRadius:'999px', fontSize:'13px', fontWeight:600, whiteSpace:'nowrap', flexShrink:0, cursor:'pointer', fontFamily:'inherit', transition:'all 0.18s', background: cat===c.key?C.amber:C.surface, color: cat===c.key?'white':C.muted, border: cat===c.key?'none':`1px solid ${C.border}` }}>
-                <span>{c.icon}</span>{c.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {q && <p style={{ fontSize:'13px', color:C.muted, marginBottom:'24px' }}>{filtered.length} resultado(s) para “{search.trim()}”</p>}
-
-        {/* Happy hour banner */}
-        {!q && cat==='tragos-y-cocteles' && (
-          <div style={{ borderRadius:'20px', overflow:'hidden', marginBottom:'32px', background:'linear-gradient(135deg,#9E2A2B,#6B1718)', padding:'24px 32px', display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:'16px' }}>
-            <div>
-              <Label>Oferta Especial</Label>
-              <p className="serif" style={{ fontSize:'22px', fontWeight:700, color:'white' }}>Happy Hour 🍹</p>
-              <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.55)', marginTop:'4px' }}>Cócteles seleccionados · Lun–Vie 18:00–20:00</p>
-            </div>
-            <div style={{ padding:'10px 22px', borderRadius:'999px', background:'rgba(255,255,255,0.1)', fontSize:'14px', fontWeight:700, color:'white', flexShrink:0 }}>Hasta −35%</div>
-          </div>
-        )}
-
-        {/* Grid */}
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap:'16px' }}>
-          {filtered.map(item => (
-            <MenuCard key={item.id} item={item} cart={cart} onAdd={onAdd} onQty={onQty} />
-          ))}
+    <section id="menu" ref={sectionRef} style={{ background:C.surface, borderTop:`1px solid ${C.border}`, borderBottom:`1px solid ${C.border}` }}>
+      <div style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(48px,7vw,88px) clamp(16px,4vw,32px)' }}>
+        <div style={{ display:'flex', flexWrap:'wrap', alignItems:'flex-end', justifyContent:'space-between', gap:'16px 32px' }}>
+          <SectionTitle title="La carta">Toca una foto para verla en grande. Puedes armar tu pedido y enviarlo por WhatsApp.</SectionTitle>
+          <label style={{ marginBottom:'32px', display:'block', width:'min(100%, 300px)' }}>
+            <span style={{ display:'block', fontSize:'14px', fontWeight:700, marginBottom:'6px' }}>Buscar un plato</span>
+            <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Ej: pizza, lomo, cheesecake"
+              style={{ width:'100%', padding:'11px 14px', borderRadius:'8px', border:`1px solid ${C.border}`, background:C.bg, fontFamily:'inherit', fontSize:'16px', color:C.text, outline:'none' }}
+              onFocus={e=>(e.target.style.borderColor=C.pino)} onBlur={e=>(e.target.style.borderColor=C.border)} />
+          </label>
         </div>
 
-        {filtered.length===0 && (
-          <div style={{ textAlign:'center', padding:'80px 0', color:C.muted }}>
-            <p className="serif" style={{ fontSize:'32px', fontWeight:700, color:C.faint, marginBottom:'8px' }}>Sin resultados</p>
-            <p style={{ fontSize:'14px' }}>Intenta con otra búsqueda o categoría</p>
+        {/* Índice en la barra horizontal (mobile) */}
+        <nav aria-label="Categorías de la carta" className="flex lg:hidden" style={{ position:'sticky', top:'68px', zIndex:5, background:C.surface, margin:'0 calc(-1 * clamp(16px,4vw,32px))', padding:'10px clamp(16px,4vw,32px)', borderBottom:`1px solid ${C.border}`, gap:'8px', overflowX:'auto', scrollbarWidth:'none' }}>
+          {CATS.map(c => (
+            <button key={c.key} onClick={()=>goTo(c.key)} aria-current={!q && active===c.key}
+              style={{ flexShrink:0, padding:'8px 14px', borderRadius:'999px', fontFamily:'inherit', fontSize:'15px', cursor:'pointer', whiteSpace:'nowrap',
+                background: !q && active===c.key ? C.text : C.bg, color: !q && active===c.key ? C.surface : C.text, border:`1px solid ${!q && active===c.key ? C.text : C.border}` }}>
+              {c.label}
+            </button>
+          ))}
+        </nav>
+
+        <div style={{ display:'grid', gap:'48px' }} className="lg:grid-cols-[200px_1fr]">
+          {/* Índice fijo al costado (escritorio) */}
+          <nav aria-label="Categorías de la carta" className="hidden lg:block" style={{ position:'sticky', top:'96px', alignSelf:'start' }}>
+            {CATS.map(c => (
+              <button key={c.key} className="cat-link" onClick={()=>goTo(c.key)} aria-current={!q && active===c.key}>{c.label}</button>
+            ))}
+          </nav>
+
+          <div style={{ minWidth:0, paddingTop:'8px' }}>
+            {q ? (
+              <>
+                <p style={{ fontSize:'16px', color:C.muted, marginBottom:'8px' }}>
+                  {results.length === 0 ? `No encontramos platos con "${search.trim()}". Prueba con otra palabra o revisa la carta por categoría.` : `${results.length} ${results.length === 1 ? 'plato' : 'platos'} con "${search.trim()}"`}
+                </p>
+                {rows(results)}
+              </>
+            ) : CATS.map(c => {
+              const items = menu.filter(i => i.category === c.key)
+              return (
+                <section key={c.key} id={`cat-${c.key}`} aria-labelledby={`h-${c.key}`} style={{ scrollMarginTop:'64px', marginBottom:'44px' }}>
+                  <h3 id={`h-${c.key}`} className="serif" style={{ fontSize:'clamp(26px,3vw,32px)', fontWeight:800, color:C.text, paddingBottom:'10px', borderBottom:`2px solid ${C.pino}` }}>{c.label}</h3>
+                  {c.key === 'tragos-y-cocteles' && <p style={{ fontSize:'16px', color:C.amber, fontWeight:700, marginTop:'12px' }}>{HAPPY_HOUR}.</p>}
+                  {rows(items)}
+                </section>
+              )
+            })}
           </div>
-        )}
+        </div>
       </div>
+      {zoom && <Lightbox item={zoom} onClose={() => setZoom(null)} />}
     </section>
   )
 }

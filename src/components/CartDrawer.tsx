@@ -24,13 +24,13 @@ export default function CartDrawer({ cart, onClose, onQty, onRemove }: {
 
   return (
     <div style={{ position:'fixed', inset:0, zIndex:50, display:'flex', justifyContent:'flex-end' }}>
-      <div style={{ position:'absolute', inset:0, background:'rgba(7,6,10,0.75)', backdropFilter:'blur(12px)' }} onClick={onClose} />
+      <div style={{ position:'absolute', inset:0, background:'rgba(35,32,28,0.55)', backdropFilter:'blur(4px)' }} onClick={onClose} />
       <div style={{ position:'relative', width:'100%', maxWidth:'400px', display:'flex', flexDirection:'column', background:C.surface, borderLeft:`1px solid ${C.border}` }}>
 
         {/* Header */}
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'24px', borderBottom:`1px solid ${C.border}` }}>
           <div>
-            <p className="serif" style={{ fontSize:'20px', fontWeight:700, color:C.text }}>Tu Pedido</p>
+            <p className="serif" style={{ fontSize:'24px', fontWeight:800, color:C.text }}>Tu pedido</p>
             {cart.length>0 && <p style={{ fontSize:'12px', color:C.amber, marginTop:'2px' }}>{cart.reduce((s,i)=>s+i.qty,0)} ítem(s) seleccionado(s)</p>}
           </div>
           <button onClick={onClose} aria-label="Cerrar" style={{ width:'36px', height:'36px', borderRadius:'50%', background:C.faint, border:'none', cursor:'pointer', color:C.muted, display:'flex', alignItems:'center', justifyContent:'center' }}>
@@ -57,7 +57,7 @@ export default function CartDrawer({ cart, onClose, onQty, onRemove }: {
                       <div style={{ display:'flex', alignItems:'center', gap:'8px', marginTop:'10px' }}>
                         <button onClick={() => onQty(item.cartId,-1)} aria-label="Quitar uno" style={{ width:'28px', height:'28px', borderRadius:'50%', background:C.faint, border:`1px solid ${C.border}`, color:C.text, cursor:'pointer', fontSize:'14px', fontWeight:700 }}>−</button>
                         <span style={{ width:'20px', textAlign:'center', fontSize:'13px', fontWeight:700, color:C.text }}>{item.qty}</span>
-                        <button onClick={() => onQty(item.cartId,1)} aria-label="Agregar uno" style={{ width:'28px', height:'28px', borderRadius:'50%', background:C.amberDim, border:`1px solid rgba(196,125,59,0.2)`, color:C.amber, cursor:'pointer', fontSize:'14px', fontWeight:700 }}>+</button>
+                        <button onClick={() => onQty(item.cartId,1)} aria-label="Agregar uno" style={{ width:'28px', height:'28px', borderRadius:'50%', background:C.amberDim, border:`1px solid rgba(122,31,43,0.25)`, color:C.amber, cursor:'pointer', fontSize:'14px', fontWeight:700 }}>+</button>
                         <button onClick={() => onRemove(item.cartId)} aria-label="Eliminar" style={{ marginLeft:'auto', background:'none', border:'none', cursor:'pointer', color:C.red, opacity:0.6 }}>
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
                         </button>
@@ -73,8 +73,8 @@ export default function CartDrawer({ cart, onClose, onQty, onRemove }: {
               <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
                 <Label>Tipo de entrega</Label>
                 {(['pickup','delivery'] as const).map(opt => (
-                  <label key={opt} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 16px', borderRadius:'12px', cursor:'pointer', background: mode===opt ? C.amberDim : C.faint, border:`1px solid ${mode===opt ? 'rgba(196,125,59,0.3)' : C.border}`, transition:'all 0.2s' }}>
-                    <div style={{ width:'16px', height:'16px', borderRadius:'50%', border:`2px solid ${mode===opt?C.amber:'rgba(255,255,255,0.25)'}`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                  <label key={opt} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 16px', borderRadius:'12px', cursor:'pointer', background: mode===opt ? C.amberDim : C.faint, border:`1px solid ${mode===opt ? 'rgba(122,31,43,0.3)' : C.border}`, transition:'all 0.2s' }}>
+                    <div style={{ width:'16px', height:'16px', borderRadius:'50%', border:`2px solid ${mode===opt?C.amber:'rgba(44,51,46,0.3)'}`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                       {mode===opt && <div style={{ width:'7px', height:'7px', borderRadius:'50%', background:C.amber }} />}
                     </div>
                     <input type="radio" name="del" checked={mode===opt} onChange={() => setMode(opt)} style={{ display:'none' }} />

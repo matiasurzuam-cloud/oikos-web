@@ -1,86 +1,84 @@
-import oikosWatermark from '@/imports/oikos-logo-watermark.png'
 import { C } from '@/theme'
-import { ADDRESS, GOOGLE_REVIEWS_URL } from '@/lib/site'
-import { CATS } from '@/data/carta'
-import { PromoCard, PlatosDelDiaCard, type PlatoDelDia } from '@/components/Promos'
+import { ADDRESS, GOOGLE_REVIEWS_URL, HAPPY_HOUR, hoursOf } from '@/lib/site'
+import type { PlatoDelDia } from '@/components/Promos'
 
-const HERO_IMG = '/images/general-mesas.webp'
+// Pizarra "Hoy en OIKO'S": platos del día y pizza del mes que el local carga desde el panel admin.
+// Es el único elemento llamativo de la página y la única animación (se escribe al cargar).
+function Pizarra({ platos, pizza, open }: { platos: PlatoDelDia[]; pizza: PlatoDelDia; open: boolean }) {
+  const activos = platos.filter(p => p.activo && p.nombre.trim())
+  const conPizza = pizza.activo && pizza.nombre.trim()
+  let line = 0
+  const delay = () => ({ animationDelay: `${0.25 + (line++) * 0.18}s` })
 
-export default function Hero({ onVerMenu, pizzaDelMes, platosDelDia }: {
+  const Item = ({ p }: { p: PlatoDelDia }) => (
+    <li className="chalk-line" style={{ ...delay(), listStyle:'none' }}>
+      <div style={{ display:'flex', alignItems:'baseline', gap:'10px' }}>
+        <span className="serif" style={{ fontSize:'clamp(19px,2.2vw,23px)', fontStyle:'italic', lineHeight:1.25 }}>{p.nombre}</span>
+        {p.precio.trim() && <><span className="pizarra__leader" aria-hidden="true" /><span className="num" style={{ fontSize:'18px', fontWeight:700 }}>{p.precio}</span></>}
+      </div>
+      {p.descripcion.trim() && <p style={{ fontSize:'15px', color:'rgba(239,237,228,0.68)', marginTop:'2px' }}>{p.descripcion}</p>}
+    </li>
+  )
+
+  return (
+    <div className="pizarra">
+      <div className="pizarra__board">
+        <h2 className="serif chalk-line" style={{ ...delay(), fontSize:'clamp(30px,4vw,42px)', fontWeight:500, fontStyle:'italic', lineHeight:1, marginBottom:'22px' }}>Hoy en OIKO'S</h2>
+
+        {activos.length > 0 ? (
+          <>
+            <p className="chalk-line" style={{ ...delay(), fontSize:'15px', color:'rgba(239,237,228,0.7)', marginBottom:'10px' }}>Platos del día</p>
+            <ul style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
+              {activos.map((p, i) => <Item key={p.nombre + i} p={p} />)}
+            </ul>
+          </>
+        ) : (
+          <ul style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
+            <li className="chalk-line serif" style={{ ...delay(), listStyle:'none', fontSize:'clamp(20px,2.4vw,24px)', fontStyle:'italic' }}>
+              {open ? `Abierto ${hoursOf()}` : `Hoy atendemos ${hoursOf()}`}
+            </li>
+            <li className="chalk-line" style={{ ...delay(), listStyle:'none', fontSize:'17px', color:'rgba(239,237,228,0.8)' }}>La carta completa está más abajo</li>
+            <li className="chalk-line" style={{ ...delay(), listStyle:'none', fontSize:'17px', color:'rgba(239,237,228,0.8)' }}>{HAPPY_HOUR}</li>
+          </ul>
+        )}
+
+        {conPizza && (
+          <div className="chalk-line" style={{ ...delay(), marginTop:'26px', paddingTop:'18px', borderTop:'2px dashed rgba(239,237,228,0.22)' }}>
+            <p style={{ fontSize:'15px', color:'rgba(239,237,228,0.7)', marginBottom:'6px' }}>Pizza del mes</p>
+            <ul><Item p={pizza} /></ul>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function Hero({ onVerMenu, pizzaDelMes, platosDelDia, open }: {
   onVerMenu: () => void
   pizzaDelMes: PlatoDelDia
   platosDelDia: PlatoDelDia[]
+  open: boolean
 }) {
-  const stats: { value: string; label: string; href?: string }[] = [
-    { value:'⭐ 4.9', label:'Ver reseñas en Google', href: GOOGLE_REVIEWS_URL },
-    { value:`${CATS.length}`, label:'Categorías' },
-    { value:'2020', label:'Desde' },
-    { value:ADDRESS, label:'Molina, Chile' },
-  ]
-
   return (
-    <section style={{ position:'relative', minHeight:'100vh', display:'flex', alignItems:'flex-end' }}>
-      <div style={{ position:'absolute', inset:0, overflow:'hidden' }}>
-        <img src={HERO_IMG} alt="" aria-hidden="true" style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', transform:'scale(1.2)', filter:'blur(28px) brightness(0.5)' }} />
-        <div style={{ position:'absolute', inset:0, backgroundImage:`url(${oikosWatermark})`, backgroundRepeat:'repeat', backgroundSize:'140px 64px', opacity:0.14, mixBlendMode:'soft-light' }} />
-        <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse 60% 55% at center, transparent 40%, rgba(196,125,59,0.16) 100%)' }} />
-        <img src={HERO_IMG} alt="Interior OIKO'S" fetchPriority="high" className="object-cover md:object-contain" style={{
-          position:'relative', width:'100%', height:'100%',
-          filter:'drop-shadow(0 20px 60px rgba(0,0,0,0.5))',
-          maskImage:'radial-gradient(ellipse 78% 82% at center, black 55%, transparent 100%)',
-          WebkitMaskImage:'radial-gradient(ellipse 78% 82% at center, black 55%, transparent 100%)',
-        }} />
-        <div className="grain" style={{ position:'absolute', inset:0, opacity:0.5, mixBlendMode:'overlay', pointerEvents:'none' }} />
-        <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, #07060A 0%, rgba(7,6,10,0.65) 55%, rgba(7,6,10,0.2) 100%)' }} />
-      </div>
-
-      <div style={{ position:'relative', zIndex:1, width:'100%', maxWidth:'1200px', margin:'0 auto', padding:'96px 32px 80px' }}>
-        <h1 className="serif" style={{ fontSize:'clamp(3rem,8vw,7.5rem)', fontWeight:900, lineHeight:0.92, letterSpacing:'-0.03em', marginBottom:'32px' }}>
-          El Sabor<br />de la{' '}
-          <em style={{ color:C.amber, fontStyle:'italic' }}>Tradición</em>
-          <br />en Molina
+    <section id="hoy" style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(32px,6vw,72px) clamp(16px,4vw,32px) clamp(36px,5vw,56px)', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap:'clamp(32px,5vw,64px)', alignItems:'center' }}>
+      <div>
+        <h1 className="serif" style={{ fontSize:'clamp(2.6rem,6.2vw,4.6rem)', fontWeight:800, lineHeight:1, letterSpacing:'-0.015em', color:C.text, maxWidth:'12ch' }}>
+          Cocina casera y pastelería en Molina
         </h1>
-
-        <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', flexWrap:'wrap', gap:'24px' }}>
-          <p style={{ fontSize:'15px', lineHeight:1.7, color:'rgba(237,233,224,0.7)', maxWidth:'420px' }}>
-            Masas y panes 100% artesanales · Cafetería de autor · Almuerzos caseros · Pizzas al horno y happy hour.
-          </p>
-          <div style={{ display:'flex', gap:'12px', flexWrap:'wrap' }}>
-            <button onClick={onVerMenu}
-              style={{ display:'flex', alignItems:'center', gap:'10px', padding:'14px 28px', borderRadius:'999px', background:C.amber, color:'white', border:'none', cursor:'pointer', fontSize:'14px', fontWeight:700, fontFamily:'inherit', boxShadow:'0 0 32px rgba(196,125,59,0.25)', transition:'all 0.2s' }}
-              onMouseEnter={e=>(e.currentTarget.style.transform='translateY(-1px)')}
-              onMouseLeave={e=>(e.currentTarget.style.transform='translateY(0)')}>
-              Ver Menú
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </button>
-            <a href="#galeria" style={{ display:'flex', alignItems:'center', padding:'14px 28px', borderRadius:'999px', color:C.muted, border:`1px solid ${C.border}`, fontSize:'14px', fontWeight:600, textDecoration:'none', transition:'border-color 0.2s' }}
-              onMouseEnter={e=>(e.currentTarget.style.borderColor='rgba(196,125,59,0.35)')}
-              onMouseLeave={e=>(e.currentTarget.style.borderColor=C.border)}>
-              Conocer el Local
-            </a>
-          </div>
-        </div>
-
-        <div className="lg:absolute lg:top-[84px] lg:right-8 lg:w-[380px]" style={{ marginTop:'32px', position:'relative', display:'flex', flexDirection:'column', gap:'16px' }}>
-          <PromoCard promo={pizzaDelMes} emoji="🍕" title="Pizza del Mes" subtitle="Promoción especial de este mes" ribbon="MES" />
-          <PlatosDelDiaCard platos={platosDelDia} />
-        </div>
-
-        {/* Bottom stats */}
-        <div style={{ marginTop:'64px', paddingTop:'32px', borderTop:`1px solid ${C.border}`, display:'flex', gap:'48px', flexWrap:'wrap' }}>
-          {stats.map(({ value, label, href }) => {
-            const body = (
-              <>
-                <p style={{ fontSize:'18px', fontWeight:700, color:C.text }}>{value}</p>
-                <p style={{ fontSize:'12px', color: href ? C.amber : C.muted, marginTop:'2px', textDecoration: href ? 'underline' : 'none', textUnderlineOffset:'3px' }}>{label}</p>
-              </>
-            )
-            return href
-              ? <a key={label} href={href} target="_blank" rel="noopener noreferrer" style={{ textDecoration:'none' }}>{body}</a>
-              : <div key={label}>{body}</div>
-          })}
+        <p style={{ marginTop:'22px', fontSize:'19px', lineHeight:1.55, color:C.muted, maxWidth:'34em' }}>
+          Almuerzos del día, sándwiches en pan artesanal, pizzas y la vitrina de pasteles. En {ADDRESS}, Molina.
+        </p>
+        <p style={{ marginTop:'10px', fontSize:'17px', color:C.text }}>
+          Hoy {hoursOf()}.{' '}
+          <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" style={{ color:C.amber, textUnderlineOffset:'3px' }}>Ver reseñas en Google</a>
+        </p>
+        <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', marginTop:'30px' }}>
+          <button onClick={onVerMenu} className="btn btn-primary">Ver la carta</button>
+          <a href="#reservas" className="btn btn-ghost">Reservar mesa</a>
         </div>
       </div>
+
+      <Pizarra platos={platosDelDia} pizza={pizzaDelMes} open={open} />
     </section>
   )
 }
