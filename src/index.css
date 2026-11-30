@@ -73,3 +73,87 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ─── Tarjeta de carta con identidad OIKO'S ─────────────────────────────────── */
+.menu-card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #16120E 0%, #100E11 55%, #0D0B0E 100%);
+  border: 1px solid rgba(196,125,59,0.16);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), border-color 0.35s, box-shadow 0.35s;
+}
+.menu-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(196,125,59,0.45);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 40px rgba(196,125,59,0.12);
+}
+
+.menu-card__photo { position: relative; height: 230px; overflow: hidden; flex-shrink: 0; background: #1A1412; }
+.menu-card__photo > img:first-child {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: saturate(1.1) contrast(1.05) brightness(0.97) sepia(0.06);
+  transition: transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.menu-card:hover .menu-card__photo > img:first-child { transform: scale(1.07); }
+
+/* Viñeta cálida + fundido hacia el cuerpo de la tarjeta */
+.menu-card__vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(13,11,14,0.55) 100%),
+    linear-gradient(to bottom, rgba(13,11,14,0.35) 0%, transparent 22%, transparent 62%, #16120E 100%);
+}
+
+/* Marco fino tipo carta impresa con esquinas en ámbar */
+.menu-card__frame {
+  position: absolute; inset: 12px; border-radius: 14px; pointer-events: none;
+  border: 1px solid rgba(237,233,224,0.16);
+  transition: inset 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.5s;
+}
+.menu-card:hover .menu-card__frame { inset: 9px; border-color: rgba(237,233,224,0.28); }
+.menu-card__corner { position: absolute; width: 16px; height: 16px; border-color: #C47D3B; border-style: solid; border-width: 0; }
+.menu-card__corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 14px; }
+.menu-card__corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 14px; }
+.menu-card__corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 14px; }
+.menu-card__corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 14px; }
+
+/* Etiqueta de categoría y sello del logo sobre la foto */
+.menu-card__tag {
+  position: absolute; top: 22px; left: 22px;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(13,11,14,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(196,125,59,0.35);
+  color: #EDE9E0; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.menu-card__stamp {
+  position: absolute; right: 22px; bottom: 18px; height: 30px; width: auto;
+  opacity: 0.75; pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
+}
+
+/* Cuerpo: marca de agua del logo + separador ornamental + líneas de precio punteadas */
+.menu-card__body { position: relative; padding: 18px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.menu-card__body > *:not(.menu-card__watermark) { position: relative; }
+.menu-card__watermark {
+  position: absolute; right: -28px; bottom: -14px; width: 190px; height: auto;
+  opacity: 0.045; transform: rotate(-12deg); pointer-events: none;
+}
+.menu-card__ornament { display: flex; align-items: center; gap: 10px; margin: 10px 0 10px; }
+.menu-card__ornament span { height: 1px; width: 28px; background: linear-gradient(to right, rgba(196,125,59,0.6), transparent); }
+.menu-card__ornament span:first-child { background: linear-gradient(to left, rgba(196,125,59,0.6), transparent); }
+.menu-card__ornament b { color: #C47D3B; font-size: 9px; font-weight: 400; }
+.menu-leader { flex: 1; min-width: 16px; border-bottom: 1px dotted rgba(196,125,59,0.45); transform: translateY(-4px); }
+
+.menu-add {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer;
+  border-radius: 999px; font-weight: 600; font-family: inherit;
+  background: rgba(196,125,59,0.12); color: #C47D3B; border: 1px solid rgba(196,125,59,0.3);
+  transition: background 0.18s, color 0.18s;
+}
+.menu-add:hover { background: #C47D3B; color: white; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-card, .menu-card__photo > img:first-child, .menu-card__frame { transition: none; }
+  .menu-card:hover, .menu-card:hover .menu-card__photo > img:first-child { transform: none; }
+}

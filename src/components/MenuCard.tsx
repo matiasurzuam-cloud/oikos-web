@@ -1,7 +1,10 @@
-import oikosWatermark from '@/imports/oikos-logo-watermark.png'
+import type { ReactNode } from 'react'
+import oikosLogo from '@/imports/oikos-logo.png'
 import { C } from '@/theme'
 import { fmt } from '@/lib/site'
-import type { MenuItem, CartItem } from '@/data/carta'
+import { CATS, type MenuItem, type CartItem } from '@/data/carta'
+
+const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.key, `${c.icon} ${c.label}`]))
 
 // ─── Menu Card ────────────────────────────────────────────────────────────────
 function QtyStepper({ qty, onDec, onInc }: { qty: number; onDec: () => void; onInc: () => void }) {
@@ -16,9 +19,7 @@ function QtyStepper({ qty, onDec, onInc }: { qty: number; onDec: () => void; onI
 
 function AddButton({ onClick, small }: { onClick: () => void; small?: boolean }) {
   return (
-    <button onClick={onClick} style={{ display:'flex', alignItems:'center', gap:'6px', padding: small ? '6px 12px' : '8px 16px', borderRadius:'999px', background:C.amberDim, color:C.amber, border:`1px solid rgba(196,125,59,0.2)`, cursor:'pointer', fontSize: small ? '12px' : '13px', fontWeight:600, fontFamily:'inherit', transition:'all 0.18s', whiteSpace:'nowrap' }}
-      onMouseEnter={e=>{e.currentTarget.style.background=C.amber;e.currentTarget.style.color='white'}}
-      onMouseLeave={e=>{e.currentTarget.style.background=C.amberDim;e.currentTarget.style.color=C.amber}}>
+    <button onClick={onClick} className="menu-add" style={{ padding: small ? '6px 12px' : '8px 16px', fontSize: small ? '12px' : '13px' }}>
       + Agregar
     </button>
   )
@@ -27,6 +28,18 @@ function AddButton({ onClick, small }: { onClick: () => void; small?: boolean })
 const AgotadoTag = () => (
   <span style={{ padding:'6px 12px', borderRadius:'999px', background:'rgba(239,68,68,0.08)', border:'1px solid rgba(239,68,68,0.2)', color:'#F87171', fontSize:'12px', fontWeight:700 }}>Agotado</span>
 )
+
+// Línea de carta clásica: "Nombre ········· $precio"
+function PriceLine({ label, price, serif, children }: { label: ReactNode; price: ReactNode; serif?: boolean; children?: ReactNode }) {
+  return (
+    <div style={{ display:'flex', alignItems:'baseline', gap:'8px' }}>
+      <span className={serif ? 'serif' : undefined} style={serif ? { fontSize:'18px', fontWeight:700, color:C.text, lineHeight:1.2 } : { fontSize:'13px', color:C.muted }}>{label}</span>
+      <span className="menu-leader" aria-hidden="true" />
+      <span style={{ fontSize: serif ? '17px' : '14px', fontWeight:800, color:C.amber, whiteSpace:'nowrap' }}>{price}</span>
+      {children}
+    </div>
+  )
+}
 
 export default function MenuCard({ item, cart, onAdd, onQty }: {
   item: MenuItem; cart: CartItem[]
@@ -41,56 +54,57 @@ export default function MenuCard({ item, cart, onAdd, onQty }: {
       ? <QtyStepper qty={inCart.qty} onDec={()=>onQty(cartId,-1)} onInc={()=>onQty(cartId,1)} />
       : <AddButton small={small} onClick={onClick} />
   }
+  const p = item.price
 
   return (
-    <div style={{ borderRadius:'20px', overflow:'hidden', background:C.surface, border:`1px solid ${C.border}`, transition:'all 0.22s', cursor:'default', display:'flex', flexDirection:'column', opacity: item.agotado ? 0.6 : 1 }}
-      onMouseEnter={e=>{e.currentTarget.style.borderColor='rgba(196,125,59,0.25)';e.currentTarget.style.transform='translateY(-3px)'}}
-      onMouseLeave={e=>{e.currentTarget.style.borderColor=C.border;e.currentTarget.style.transform='translateY(0)'}}>
-      <div style={{ position:'relative', height:'220px', overflow:'hidden', flexShrink:0, background:C.faint, backgroundImage:`url(${oikosWatermark})`, backgroundRepeat:'repeat', backgroundSize:'110px 50px', backgroundPosition:'center' }}>
-        <img src={item.image} alt={item.name} loading="lazy" decoding="async" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center' }} />
+    <article className="menu-card" style={{ opacity: item.agotado ? 0.6 : 1 }}>
+      {/* Foto con tratamiento de marca: marco fino, esquinas ámbar, viñeta y sello OIKO'S */}
+      <div className="menu-card__photo">
+        <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+        <div className="menu-card__vignette" aria-hidden="true" />
+        <div className="menu-card__frame" aria-hidden="true">
+          <span className="menu-card__corner tl" /><span className="menu-card__corner tr" />
+          <span className="menu-card__corner bl" /><span className="menu-card__corner br" />
+        </div>
+        <span className="menu-card__tag">{CAT_LABEL[item.category]}</span>
+        <img src={oikosLogo} alt="" aria-hidden="true" className="menu-card__stamp" />
       </div>
-      <div style={{ padding:'20px', display:'flex', flexDirection:'column', flex:1 }}>
-        <p className="serif" style={{ fontSize:'16px', fontWeight:700, color:C.text, marginBottom:'6px' }}>{item.name}</p>
-        <p style={{ fontSize:'13px', color:C.muted, lineHeight:1.55, marginBottom:'20px', display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden', flex:1 }}>{item.description}</p>
 
-        {item.price.kind === 'single' && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-            <span style={{ fontSize:'17px', fontWeight:800, color:C.amber }}>{fmt(item.price.price)}</span>
-            {action(item.id, ()=>onAdd(item))}
-          </div>
+      <div className="menu-card__body">
+        <img src={oikosLogo} alt="" aria-hidden="true" className="menu-card__watermark" />
+
+        {(p.kind === 'single' || p.kind === 'x2')
+          ? <PriceLine serif label={item.name} price={<>{fmt(p.price)}{p.kind === 'x2' && <span style={{ fontSize:'11px', fontWeight:600, color:C.muted }}> x2</span>}</>} />
+          : <p className="serif" style={{ fontSize:'18px', fontWeight:700, color:C.text, lineHeight:1.2 }}>{item.name}</p>}
+
+        <div className="menu-card__ornament" aria-hidden="true"><span /><b>✦</b><span /></div>
+
+        <p style={{ fontSize:'13px', color:'rgba(237,233,224,0.55)', lineHeight:1.6, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden', flex:1, marginBottom:'18px' }}>{item.description}</p>
+
+        {(p.kind === 'single' || p.kind === 'x2') && (
+          <div style={{ display:'flex', justifyContent:'flex-end' }}>{action(item.id, ()=>onAdd(item))}</div>
         )}
 
-        {item.price.kind === 'x2' && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-            <span style={{ fontSize:'17px', fontWeight:800, color:C.amber }}>{fmt(item.price.price)} <span style={{ fontSize:'12px', fontWeight:600, color:C.muted }}>x2</span></span>
-            {action(item.id, ()=>onAdd(item))}
-          </div>
-        )}
-
-        {item.price.kind === 'unset' && (
+        {p.kind === 'unset' && (
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
             <span style={{ fontSize:'13px', fontWeight:600, color:C.muted, fontStyle:'italic' }}>Precio a consultar</span>
             {item.agotado && <AgotadoTag />}
           </div>
         )}
 
-        {item.price.kind === 'variant' && (
-          <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+        {p.kind === 'variant' && (
+          <div style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
             {(['individual','grande'] as const).map(variant => {
-              const price = variant === 'individual' ? (item.price as { individual:number }).individual : (item.price as { grande:number }).grande
               const cartId = `${item.id}:${variant}`
               return (
-                <div key={variant} style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-                  <span style={{ fontSize:'13px', color:C.muted }}>
-                    {variant === 'individual' ? 'Individual' : 'Grande'} · <b style={{ color:C.amber, fontSize:'14px' }}>{fmt(price)}</b>
-                  </span>
-                  {action(cartId, ()=>onAdd(item, variant), true)}
-                </div>
+                <PriceLine key={variant} label={variant === 'individual' ? 'Individual' : 'Grande'} price={fmt(variant === 'individual' ? p.individual : p.grande)}>
+                  <span style={{ marginLeft:'6px' }}>{action(cartId, ()=>onAdd(item, variant), true)}</span>
+                </PriceLine>
               )
             })}
           </div>
         )}
       </div>
-    </div>
+    </article>
   )
 }
