@@ -42,28 +42,14 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
   const q = search.trim().toLowerCase()
   const results = q ? menu.filter(i => i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q)) : []
 
-  // El índice marca la categoría que se está leyendo: la última cuyo título ya pasó bajo la cabecera
-  useEffect(() => {
-    if (q) return
-    let frame = 0
-    const update = () => {
-      frame = 0
-      let current = CATS[0].key
-      for (const c of CATS) {
-        const el = document.getElementById(`cat-${c.key}`)
-        if (el && el.getBoundingClientRect().top <= 200) current = c.key
-      }
-      setActive(current)
-    }
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
-  }, [q])
-
+  // Muestra solo la categoría elegida; si el título quedó arriba de la pantalla, vuelve a él
   const goTo = (key: string) => {
     setSearch('')
-    requestAnimationFrame(() => document.getElementById(`cat-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    setActive(key)
+    requestAnimationFrame(() => {
+      const el = document.getElementById('carta-lista')
+      if (el && el.getBoundingClientRect().top < 130) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
   }
 
   const rows = (items: MenuItem[]) => items.map(item => (
@@ -102,7 +88,7 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
             ))}
           </nav>
 
-          <div style={{ minWidth:0, paddingTop:'8px' }}>
+          <div id="carta-lista" style={{ minWidth:0, paddingTop:'8px', scrollMarginTop:'130px' }}>
             {q ? (
               <>
                 <p style={{ fontSize:'16px', color:C.muted, marginBottom:'8px' }}>
@@ -110,7 +96,7 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
                 </p>
                 {rows(results)}
               </>
-            ) : CATS.map(c => {
+            ) : CATS.filter(c => c.key === active).map(c => {
               const items = menu.filter(i => i.category === c.key)
               return (
                 <section key={c.key} id={`cat-${c.key}`} aria-labelledby={`h-${c.key}`} style={{ scrollMarginTop:'64px', marginBottom:'44px' }}>

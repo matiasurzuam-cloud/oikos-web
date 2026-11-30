@@ -1,4 +1,5 @@
 import { C } from '@/theme'
+import logoHero from '@/imports/oikos-logo-hero.webp'
 import { ADDRESS, GOOGLE_REVIEWS_URL, HAPPY_HOUR, hoursOf } from '@/lib/site'
 import type { PlatoDelDia } from '@/components/Promos'
 
@@ -62,8 +63,9 @@ export default function Hero({ onVerMenu, pizzaDelMes, platosDelDia, open }: {
   return (
     <section id="hoy" style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(32px,6vw,72px) clamp(16px,4vw,32px) clamp(36px,5vw,56px)', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap:'clamp(32px,5vw,64px)', alignItems:'center' }}>
       <div>
-        <h1 className="serif" style={{ fontSize:'clamp(2.6rem,6.2vw,4.6rem)', fontWeight:800, lineHeight:1, letterSpacing:'-0.015em', color:C.text, maxWidth:'12ch' }}>
-          Cocina casera y pastelería en Molina
+        <h1 style={{ margin:0 }}>
+          <img src={logoHero} alt="OIKO'S, cocina casera y pastelería en Molina" width={1040} height={474}
+            style={{ display:'block', width:'min(100%, 460px)', height:'auto' }} />
         </h1>
         <p style={{ marginTop:'22px', fontSize:'19px', lineHeight:1.55, color:C.muted, maxWidth:'34em' }}>
           Almuerzos del día, sándwiches en pan artesanal, pizzas y la vitrina de pasteles. En {ADDRESS}, Molina.
