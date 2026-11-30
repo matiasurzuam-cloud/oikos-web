@@ -1,6 +1,6 @@
 import { C } from '@/theme'
 import logoHero from '@/imports/oikos-logo-hero.webp'
-import { ADDRESS, GOOGLE_REVIEWS_URL, HAPPY_HOUR, hoursOf } from '@/lib/site'
+import { ADDRESS, GOOGLE_REVIEWS_URL, HAPPY_HOUR, hoursOf, verPrecio } from '@/lib/site'
 import type { PlatoDelDia } from '@/components/Promos'
 
 // Pizarra "Hoy en OIKO'S": platos del día y pizza del mes que el local carga desde el panel admin.
@@ -15,7 +15,7 @@ function Pizarra({ platos, pizza, open }: { platos: PlatoDelDia[]; pizza: PlatoD
     <li className="chalk-line" style={{ ...delay(), listStyle:'none' }}>
       <div style={{ display:'flex', alignItems:'baseline', gap:'10px' }}>
         <span className="serif" style={{ fontSize:'clamp(19px,2.2vw,23px)', fontStyle:'italic', lineHeight:1.25 }}>{p.nombre}</span>
-        {p.precio.trim() && <><span className="pizarra__leader" aria-hidden="true" /><span className="num" style={{ fontSize:'18px', fontWeight:700 }}>{p.precio}</span></>}
+        {p.precio.trim() && <><span className="pizarra__leader" aria-hidden="true" /><span className="num" style={{ fontSize:'18px', fontWeight:700 }}>{verPrecio(p.precio)}</span></>}
       </div>
       {p.descripcion.trim() && <p style={{ fontSize:'15px', color:'rgba(239,237,228,0.68)', marginTop:'2px' }}>{p.descripcion}</p>}
     </li>

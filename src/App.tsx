@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { C } from '@/theme'
 import { getStatus, fmt, whatsappUrl } from '@/lib/site'
-import { tablesDB, isAppwriteConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PLATO_DEL_DIA_ROW_IDS, PROMO_PIZZA_DEL_MES_ROW_ID, fetchCartaOverrides } from '@/lib/appwrite'
+import { tablesDB, isAppwriteConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PROMO_PIZZA_DEL_MES_ROW_ID, fetchCartaOverrides, fetchAlmuerzosHoy } from '@/lib/appwrite'
 import { buildMenu, type MenuItem, type CartItem, type CartaOverrides } from '@/data/carta'
 import { EMPTY_PROMO, type PlatoDelDia, type PlatoDelDiaRow } from '@/components/Promos'
 import { WhatsAppIcon } from '@/components/ui'
@@ -18,11 +18,13 @@ import AdminDrawer from '@/components/AdminDrawer'
 // El panel admin no tiene botón público: se abre entrando a oikos…/#admin
 const isAdminHash = () => window.location.hash === '#admin'
 
+const toPromo = (row: PlatoDelDiaRow): PlatoDelDia => ({ activo: Boolean(row.activo), nombre: row.nombre ?? '', descripcion: row.descripcion ?? '', precio: row.precio ?? '' })
+
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [cart, setCart]       = useState<CartItem[]>([])
   const [cartOpen, setCartOpen] = useState(false)
-  const [platosDelDia, setPlatosDelDia] = useState<PlatoDelDia[]>(PLATO_DEL_DIA_ROW_IDS.map(() => EMPTY_PROMO))
+  const [platosDelDia, setPlatosDelDia] = useState<PlatoDelDia[]>([])
   const [pizzaDelMes, setPizzaDelMes] = useState<PlatoDelDia>(EMPTY_PROMO)
   const [cartaOverrides, setCartaOverrides] = useState<CartaOverrides>({})
   const [adminOpen, setAdminOpen] = useState(isAdminHash)
@@ -36,17 +38,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', fn)
   }, [])
 
-  useEffect(() => {
+  // Almuerzos publicados hoy (los de días anteriores no se muestran) y pizza del mes
+  const loadPromos = () => {
     if (!isAppwriteConfigured) return
-    const toPromo = (row: PlatoDelDiaRow): PlatoDelDia => ({ activo: Boolean(row.activo), nombre: row.nombre ?? '', descripcion: row.descripcion ?? '', precio: row.precio ?? '' })
-
-    Promise.allSettled(
-      PLATO_DEL_DIA_ROW_IDS.map(rowId => tablesDB.getRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId }))
-    ).then(results => setPlatosDelDia(results.map(r => r.status === 'fulfilled' ? toPromo(r.value) : EMPTY_PROMO)))
-
+    fetchAlmuerzosHoy()
+      .then(rows => setPlatosDelDia(rows.map(toPromo)))
+      .catch(() => setPlatosDelDia([]))
     tablesDB.getRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId: PROMO_PIZZA_DEL_MES_ROW_ID })
       .then(row => setPizzaDelMes(toPromo(row)))
       .catch(() => { /* no hay promo cargada todavía — la tarjeta se mantiene oculta */ })
+  }
+
+  useEffect(() => {
+    if (!isAppwriteConfigured) return
+    loadPromos()
 
     fetchCartaOverrides()
       .then(setCartaOverrides)
@@ -120,7 +125,7 @@ export default function App() {
       )}
 
       {cartOpen && <CartDrawer cart={cart} onClose={()=>setCartOpen(false)} onQty={handleQty} onRemove={handleRemove} />}
-      {adminOpen && <AdminDrawer onClose={closeAdmin} cartaOverrides={cartaOverrides} onCartaChange={(id, o) => setCartaOverrides(p => ({ ...p, [id]: o }))} />}
+      {adminOpen && <AdminDrawer onClose={closeAdmin} onPromosChange={loadPromos} cartaOverrides={cartaOverrides} onCartaChange={(id, o) => setCartaOverrides(p => ({ ...p, [id]: o }))} />}
     </div>
   )
 }

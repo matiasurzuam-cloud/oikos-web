@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react'
 import { C } from '@/theme'
-import { fmt } from '@/lib/site'
-import { account, tablesDB, isAppwriteConfigured, isCartaConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PLATO_DEL_DIA_ROW_IDS, PROMO_PIZZA_DEL_MES_ROW_ID, saveCartaOverride } from '@/lib/appwrite'
+import { fmt, verPrecio } from '@/lib/site'
+import { account, tablesDB, isAppwriteConfigured, isCartaConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PROMO_PIZZA_DEL_MES_ROW_ID, saveCartaOverride, fetchAlmuerzosHoy, fetchHistorialAlmuerzos, publicarAlmuerzo, quitarAlmuerzo } from '@/lib/appwrite'
 import { CARTA, CATS, type RawMenuItem, type CartaOverride, type CartaOverrides } from '@/data/carta'
 import type { PlatoDelDiaRow } from '@/components/Promos'
 import { Label, Divider, inputStyle, onFieldFocus, onFieldBlur } from '@/components/ui'
 
 // Editor individual de una fila de promo (un plato del día o la pizza del mes).
 // Carga y guarda su propia fila en Appwrite de forma independiente.
-function PromoRowEditor({ rowId, title, defaultOpen }: { rowId: string; title: string; defaultOpen?: boolean }) {
+function PromoRowEditor({ rowId, title, defaultOpen, onSaved }: { rowId: string; title: string; defaultOpen?: boolean; onSaved?: () => void }) {
   const [open, setOpen] = useState(Boolean(defaultOpen))
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
@@ -32,6 +32,7 @@ function PromoRowEditor({ rowId, title, defaultOpen }: { rowId: string; title: s
     try {
       await tablesDB.upsertRow<PlatoDelDiaRow>({ databaseId: APPWRITE_DATABASE_ID, tableId: APPWRITE_COLLECTION_ID, rowId, data: { nombre, descripcion, precio, activo } })
       setSaveState('saved')
+      onSaved?.()
       setTimeout(() => setSaveState('idle'), 2500)
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : String(e))
@@ -83,6 +84,124 @@ function PromoRowEditor({ rowId, title, defaultOpen }: { rowId: string; title: s
 }
 
 // ─── Editor de carta (precios + agotado) ──────────────────────────────────────
+// ─── Almuerzo de hoy ──────────────────────────────────────────────────────────
+// Lo que el local usa cada mañana: publicar el plato del día (o reutilizar uno anterior).
+// Lo publicado hoy se retira solo a medianoche.
+const normalizar = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const fechaHoy = () => new Intl.DateTimeFormat('es-CL', { timeZone:'America/Santiago', weekday:'long', day:'numeric', month:'long' }).format(new Date())
+
+function AlmuerzoEditor({ onChange }: { onChange: () => void }) {
+  const [hoy, setHoy] = useState<PlatoDelDiaRow[]>([])
+  const [historial, setHistorial] = useState<PlatoDelDiaRow[]>([])
+  const [nombre, setNombre] = useState('')
+  const [descripcion, setDescripcion] = useState('')
+  const [precio, setPrecio] = useState('')
+  const [buscar, setBuscar] = useState('')
+  const [estado, setEstado] = useState<'idle'|'saving'|'error'>('idle')
+  const [error, setError] = useState('')
+  const [aviso, setAviso] = useState('')
+
+  const cargar = () => Promise.all([fetchAlmuerzosHoy(), fetchHistorialAlmuerzos()])
+    .then(([h, todos]) => { setHoy(h); setHistorial(todos) })
+
+  useEffect(() => {
+    cargar().catch(e => { setError(e instanceof Error ? e.message : String(e)); setEstado('error') })
+  }, [])
+
+  const run = async (fn: () => Promise<unknown>, ok: string) => {
+    setEstado('saving'); setError(''); setAviso('')
+    try {
+      await fn()
+      await cargar()
+      onChange()
+      setEstado('idle'); setAviso(ok)
+      setTimeout(() => setAviso(''), 3000)
+      return true
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e)); setEstado('error')
+      return false
+    }
+  }
+
+  const publicar = async () => {
+    // Si el plato ya existe (mismo nombre), se reutiliza su fila en vez de crear otra
+    const existente = historial.find(r => normalizar(r.nombre ?? '') === normalizar(nombre))
+    const data = { nombre: nombre.trim(), descripcion: descripcion.trim(), precio: precio.trim() }
+    if (await run(() => publicarAlmuerzo(data, existente?.$id), `${data.nombre} ya está en la pizarra.`)) {
+      setNombre(''); setDescripcion(''); setPrecio('')
+    }
+  }
+
+  const idsHoy = new Set(hoy.map(r => r.$id))
+  const vistos = new Set<string>()
+  const anteriores = historial.filter(r => {
+    const k = normalizar(r.nombre ?? '')
+    if (!k || idsHoy.has(r.$id) || vistos.has(k)) return false
+    vistos.add(k)
+    return !buscar.trim() || k.includes(normalizar(buscar))
+  })
+  const saving = estado === 'saving'
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
+      <div>
+        <p className="serif" style={{ fontSize:'20px', fontWeight:800, color:C.text }}>Almuerzo de hoy</p>
+        <p style={{ fontSize:'13px', color:C.muted, marginTop:'2px' }}>{fechaHoy().replace(/^./, c => c.toUpperCase())}. Lo que publiques se retira solo a medianoche.</p>
+      </div>
+
+      {hoy.length > 0 ? (
+        <ul style={{ display:'flex', flexDirection:'column', gap:'8px', listStyle:'none', padding:0, margin:0 }}>
+          {hoy.map(r => (
+            <li key={r.$id} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 14px', borderRadius:'12px', background:C.amberDim, border:'1px solid rgba(122,31,43,0.25)' }}>
+              <span style={{ width:'8px', height:'8px', borderRadius:'50%', background:'#2E7D4F', flexShrink:0 }} aria-hidden="true" />
+              <span style={{ flex:1, minWidth:0 }}>
+                <span style={{ display:'block', fontSize:'14px', fontWeight:700, color:C.text }}>{r.nombre}</span>
+                {r.precio && <span style={{ fontSize:'13px', color:C.muted }}>{verPrecio(r.precio)}</span>}
+              </span>
+              <button disabled={saving} onClick={() => run(() => quitarAlmuerzo(r.$id), `${r.nombre} se quitó de la pizarra.`)}
+                style={{ padding:'7px 12px', borderRadius:'10px', background:C.surface, border:`1px solid ${C.border}`, color:C.text, fontSize:'13px', fontWeight:600, cursor:'pointer', fontFamily:'inherit' }}>
+                Quitar
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p style={{ fontSize:'13px', color:C.muted, padding:'12px 14px', borderRadius:'12px', background:C.faint }}>Todavía no publicas nada hoy. La pizarra muestra el horario mientras tanto.</p>
+      )}
+
+      <form onSubmit={e => { e.preventDefault(); if (nombre.trim()) publicar() }} style={{ display:'flex', flexDirection:'column', gap:'10px', padding:'16px', borderRadius:'14px', border:`1px solid ${C.border}` }}>
+        <Label>Publicar un plato</Label>
+        <input aria-label="Nombre del plato" placeholder="Nombre, ej: Cazuela de vacuno" value={nombre} onChange={e=>setNombre(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+        <input aria-label="Descripción" placeholder="Descripción (opcional)" value={descripcion} onChange={e=>setDescripcion(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+        <input aria-label="Precio" placeholder="Precio, ej: 7200" inputMode="numeric" value={precio} onChange={e=>setPrecio(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+        <button type="submit" disabled={saving || !nombre.trim()}
+          style={{ padding:'13px', borderRadius:'12px', background:C.amber, color:'white', fontWeight:700, fontSize:'14px', border:'none', cursor:'pointer', fontFamily:'inherit', opacity: (saving || !nombre.trim()) ? 0.4 : 1 }}>
+          {saving ? 'Publicando…' : 'Publicar en la pizarra'}
+        </button>
+      </form>
+
+      {aviso && <p role="status" style={{ fontSize:'13px', color:'#2E7D4F', textAlign:'center' }}>{aviso}</p>}
+      {estado==='error' && <p role="alert" style={{ fontSize:'13px', color:C.red }}>No se pudo guardar: {error || 'error desconocido'}</p>}
+
+      {(anteriores.length > 0 || buscar) && (
+        <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
+          <Label>Platos anteriores</Label>
+          <p style={{ fontSize:'12px', color:C.muted, marginTop:'-4px' }}>Toca uno para copiarlo al formulario. Puedes cambiar el precio antes de publicarlo.</p>
+          <input type="search" aria-label="Buscar plato anterior" placeholder="Buscar plato anterior" value={buscar} onChange={e=>setBuscar(e.target.value)} style={inputStyle} onFocus={onFieldFocus} onBlur={onFieldBlur} />
+          {anteriores.slice(0, 20).map(r => (
+            <button key={r.$id} onClick={() => { setNombre(r.nombre ?? ''); setDescripcion(r.descripcion ?? ''); setPrecio(r.precio ?? '') }}
+              style={{ display:'flex', justifyContent:'space-between', gap:'12px', padding:'11px 14px', borderRadius:'10px', background:C.faint, border:`1px solid ${C.border}`, cursor:'pointer', fontFamily:'inherit', textAlign:'left' }}>
+              <span style={{ fontSize:'14px', color:C.text }}>{r.nombre}</span>
+              {r.precio && <span className="num" style={{ fontSize:'13px', color:C.muted, whiteSpace:'nowrap' }}>{verPrecio(r.precio)}</span>}
+            </button>
+          ))}
+          {anteriores.length === 0 && <p style={{ fontSize:'13px', color:C.muted }}>No hay platos anteriores con ese nombre.</p>}
+        </div>
+      )}
+    </div>
+  )
+}
+
 const PRICE_FIELDS = (item: RawMenuItem): { key: keyof CartaOverride; label: string; base: number | null | undefined }[] => {
   if (item.precioIndividual != null && item.precioGrande != null) {
     return [{ key:'precioIndividual', label:'Individual', base:item.precioIndividual }, { key:'precioGrande', label:'Grande', base:item.precioGrande }]
@@ -155,8 +274,9 @@ function CartaEditor({ overrides, onChange }: { overrides: CartaOverrides; onCha
 }
 
 // ─── Admin Drawer ─────────────────────────────────────────────────────────────
-export default function AdminDrawer({ onClose, cartaOverrides, onCartaChange }: {
+export default function AdminDrawer({ onClose, onPromosChange, cartaOverrides, onCartaChange }: {
   onClose: () => void
+  onPromosChange: () => void
   cartaOverrides: CartaOverrides
   onCartaChange: (id: string, o: CartaOverride) => void
 }) {
@@ -233,23 +353,18 @@ export default function AdminDrawer({ onClose, cartaOverrides, onCartaChange }: 
           {status==='edit' && (
             <>
               <div style={{ display:'flex', gap:'4px', padding:'4px', borderRadius:'14px', background:C.faint }}>
-                <button onClick={()=>setTab('promos')} style={tabStyle(tab==='promos')}>Promos</button>
+                <button onClick={()=>setTab('promos')} style={tabStyle(tab==='promos')}>Almuerzo</button>
                 <button onClick={()=>setTab('carta')} style={tabStyle(tab==='carta')}>Carta</button>
               </div>
 
               {tab==='promos' && (
                 <>
-                  <Label>Platos del Día (hasta 6)</Label>
-                  <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
-                    {PLATO_DEL_DIA_ROW_IDS.map((rowId, i) => (
-                      <PromoRowEditor key={rowId} rowId={rowId} title={`Plato ${i + 1}`} />
-                    ))}
-                  </div>
+                  <AlmuerzoEditor onChange={onPromosChange} />
 
                   <Divider />
 
-                  <Label>Promo Pizza del Mes</Label>
-                  <PromoRowEditor rowId={PROMO_PIZZA_DEL_MES_ROW_ID} title="Pizza del Mes" defaultOpen />
+                  <Label>Pizza del mes</Label>
+                  <PromoRowEditor rowId={PROMO_PIZZA_DEL_MES_ROW_ID} title="Pizza del mes" onSaved={onPromosChange} />
                 </>
               )}
 

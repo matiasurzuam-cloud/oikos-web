@@ -18,6 +18,12 @@ export const GOOGLE_REVIEWS_URL = "https://www.google.com/maps/search/?api=1&que
 
 export const whatsappUrl = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
 
+// Precio escrito a mano en el panel ("7200", "$7.200") mostrado como $7.200; cualquier otro texto se deja tal cual
+export const verPrecio = (p: string) => {
+  const digits = p.replace(/\D/g, '')
+  return digits && /^\$?\s*[\d.]+$/.test(p.trim()) ? fmt(Number(digits)) : p
+}
+
 export const fmt = (n: number) => '$' + n.toLocaleString('es-CL')
 
 // Horario por día de la semana (0 = domingo), en minutos desde las 00:00.
