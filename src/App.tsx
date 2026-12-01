@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { C } from '@/theme'
-import { getStatus, fmt, whatsappUrl } from '@/lib/site'
+import { getStatus, fmt, whatsappUrl, SOCIAL } from '@/lib/site'
 import { tablesDB, isAppwriteConfigured, APPWRITE_DATABASE_ID, APPWRITE_COLLECTION_ID, PROMO_PIZZA_DEL_MES_ROW_ID, fetchCartaOverrides, fetchAlmuerzosHoy } from '@/lib/appwrite'
 import { buildMenu, type MenuItem, type CartItem, type CartaOverrides } from '@/data/carta'
 import { EMPTY_PROMO, type PlatoDelDia, type PlatoDelDiaRow } from '@/components/Promos'
@@ -114,16 +114,21 @@ export default function App() {
 
       {/* Botones flotantes: WhatsApp siempre, pedido cuando tiene productos */}
       {!cartOpen && (
-        <div style={{ position:'fixed', bottom:'20px', right:'20px', zIndex:30, display:'flex', alignItems:'center', gap:'10px' }}>
+        <div style={{ position:'fixed', bottom:'20px', right:'20px', zIndex:30, display:'flex', alignItems:'flex-end', gap:'10px' }}>
           {cartCount>0 && (
             <button onClick={()=>setCartOpen(true)} className="btn btn-primary" style={{ borderRadius:'999px', boxShadow:'0 8px 24px rgba(122,31,43,0.3)' }}>
               Ver pedido <span className="num">{fmt(cartTotal)}</span>
             </button>
           )}
+          <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+          <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Ver @oikos_restaurante en Instagram" className="fab-instagram">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
           <a href={whatsappUrl("¡Hola OIKO'S! Tengo una consulta.")} target="_blank" rel="noopener noreferrer" aria-label="Escribir al local por WhatsApp"
             style={{ width:'54px', height:'54px', borderRadius:'50%', background:'#25D366', color:'white', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 6px 20px rgba(0,0,0,0.18)', flexShrink:0 }}>
             <WhatsAppIcon size={26} />
           </a>
+          </div>
         </div>
       )}
 

@@ -5,7 +5,7 @@ export const WHATSAPP_NUMBER = '56900000000'
 
 // Dejar en '' las redes que no existan: el ícono no se muestra.
 export const SOCIAL = {
-  instagram: '',
+  instagram: 'https://www.instagram.com/oikos_restaurante/',
   facebook: '',
 }
 

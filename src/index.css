@@ -103,6 +103,14 @@ body {
 .chalk-title__ch { display: inline-block; opacity: 0; transform: translateY(0.35em) rotate(4deg); filter: blur(3px); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.2,0.7,0.2,1), filter 0.5s; }
 .chalk-title.is-in .chalk-title__ch { opacity: 1; transform: none; filter: none; }
 
+/* Botón flotante de Instagram (degradé de la marca) */
+.fab-instagram {
+  width: 54px; height: 54px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3); transition: transform 0.2s;
+}
+.fab-instagram:hover { transform: scale(1.06); }
+
 /* ─── Secciones oscuras: reservas sobre foto y horario ────────────────────── */
 .on-dark, .dark-photo { --ink: #fff; --ink-muted: rgba(255,255,255,0.75); color: #fff; }
 .dark-photo { position: relative; overflow: hidden; isolation: isolate; background: #1D1A17; }

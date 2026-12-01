@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import { ChalkTitle } from '@/components/Effects'
 
 const PHOTOS = [
+  { url:'/images/general-mesas.webp',   label:'El comedor, bajo las vigas de madera' },
   { url:'/images/hero-terraza.webp',    label:'La terraza, con fotos de paisajes del Maule', wide:true },
   { url:'/images/pasteleria.webp',      label:'La vitrina de pastelería' },
-  { url:'/images/general-mesas.webp',   label:'El comedor, bajo las vigas de madera' },
   { url:'/images/entrada-terraza.webp', label:'La entrada de piedra hacia la terraza' },
 ]
 
