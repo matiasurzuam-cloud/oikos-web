@@ -52,6 +52,18 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
     })
   }
 
+  // La franja "De nuestra cocina" pide abrir una categoría: se muestra y se baja a la carta
+  useEffect(() => {
+    const fn = (e: Event) => {
+      const key = (e as CustomEvent<string>).detail
+      if (!CATS.some(c => c.key === key)) return
+      setSearch(''); setActive(key)
+      requestAnimationFrame(() => document.getElementById('carta-lista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+    window.addEventListener('oikos:categoria', fn)
+    return () => window.removeEventListener('oikos:categoria', fn)
+  }, [])
+
   const rows = (items: MenuItem[]) => items.map(item => (
     <MenuRow key={item.id} item={item} cart={cart} onAdd={onAdd} onQty={onQty} onZoom={setZoom} />
   ))

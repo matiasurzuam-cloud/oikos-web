@@ -1,10 +1,10 @@
-import { C } from '@/theme'
-import logoHero from '@/imports/oikos-logo-hero.webp'
+import { useEffect, useRef } from 'react'
+import logoWhite from '@/imports/oikos-logo-hero-white.webp'
 import { ADDRESS, GOOGLE_REVIEWS_URL, HAPPY_HOUR, hoursOf, verPrecio } from '@/lib/site'
 import type { PlatoDelDia } from '@/components/Promos'
 
 // Pizarra "Hoy en OIKO'S": platos del día y pizza del mes que el local carga desde el panel admin.
-// Es el único elemento llamativo de la página y la única animación (se escribe al cargar).
+// Se escribe línea por línea al cargar, sobre la foto de la portada.
 function Pizarra({ platos, pizza, open }: { platos: PlatoDelDia[]; pizza: PlatoDelDia; open: boolean }) {
   const activos = platos.filter(p => p.activo && p.nombre.trim())
   const conPizza = pizza.activo && pizza.nombre.trim()
@@ -54,33 +54,68 @@ function Pizarra({ platos, pizza, open }: { platos: PlatoDelDia[]; pizza: PlatoD
   )
 }
 
+// Portada a pantalla completa: la terraza de fondo, que se mueve más lento que la página al bajar (parallax)
 export default function Hero({ onVerMenu, pizzaDelMes, platosDelDia, open }: {
   onVerMenu: () => void
   pizzaDelMes: PlatoDelDia
   platosDelDia: PlatoDelDia[]
   open: boolean
 }) {
+  const bg = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = Math.min(window.scrollY, window.innerHeight * 1.2)
+      if (bg.current) bg.current.style.transform = `translate3d(0, ${y * 0.35}px, 0) scale(${1.08 + y * 0.00008})`
+      if (content.current) content.current.style.transform = `translate3d(0, ${y * 0.12}px, 0)`
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
+  }, [])
+
   return (
-    <section id="hoy" style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(32px,6vw,72px) clamp(16px,4vw,32px) clamp(36px,5vw,56px)', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap:'clamp(32px,5vw,64px)', alignItems:'center' }}>
-      <div>
-        <h1 style={{ margin:0 }}>
-          <img src={logoHero} alt="OIKO'S, cocina casera y pastelería en Molina" width={1040} height={474}
-            style={{ display:'block', width:'min(100%, 460px)', height:'auto' }} />
-        </h1>
-        <p style={{ marginTop:'22px', fontSize:'19px', lineHeight:1.55, color:C.muted, maxWidth:'34em' }}>
-          Almuerzos del día, sándwiches en pan artesanal, pizzas y la vitrina de pasteles. En {ADDRESS}, Molina.
-        </p>
-        <p style={{ marginTop:'10px', fontSize:'17px', color:C.text }}>
-          Hoy {hoursOf()}.{' '}
-          <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" style={{ color:C.amber, textUnderlineOffset:'3px' }}>Ver reseñas en Google</a>
-        </p>
-        <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', marginTop:'30px' }}>
-          <button onClick={onVerMenu} className="btn btn-primary">Ver la carta</button>
-          <a href="#reservas" className="btn btn-ghost">Reservar mesa</a>
+    <section id="hoy" className="hero">
+      <div ref={bg} className="hero__bg" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 700px)" srcSet="/images/hero-mesas.webp" />
+          <img src="/images/hero-terraza.webp" alt="" fetchPriority="high" />
+        </picture>
+      </div>
+      <div className="hero__shade" aria-hidden="true" />
+
+      <div ref={content} className="hero__inner">
+        <div className="hero__intro">
+          <h1 style={{ margin:0 }}>
+            <img src={logoWhite} alt="OIKO'S, cocina casera y pastelería en Molina" width={1040} height={474}
+              className="hero__logo" />
+          </h1>
+          <p className="hero__lead">
+            Almuerzos del día, sándwiches en pan artesanal, pizzas y la vitrina de pasteles. En {ADDRESS}, Molina.
+          </p>
+          <p style={{ marginTop:'10px', fontSize:'17px', color:'rgba(255,255,255,0.86)' }}>
+            Hoy {hoursOf()}.{' '}
+            <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" style={{ color:'#fff', textUnderlineOffset:'3px' }}>Ver reseñas en Google</a>
+          </p>
+          <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', marginTop:'30px' }}>
+            <button onClick={onVerMenu} className="btn btn-primary">Ver la carta</button>
+            <a href="#reservas" className="btn btn-light">Reservar mesa</a>
+          </div>
+        </div>
+
+        <div className="hero__board">
+          <Pizarra platos={platosDelDia} pizza={pizzaDelMes} open={open} />
         </div>
       </div>
 
-      <Pizarra platos={platosDelDia} pizza={pizzaDelMes} open={open} />
+      <a href="#destacados" className="hero__scroll" aria-label="Bajar a los platos">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
     </section>
   )
 }

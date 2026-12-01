@@ -9,7 +9,8 @@ import Nav from '@/components/Nav'
 import Hero from '@/components/Hero'
 import MenuSection from '@/components/MenuSection'
 import ReservationSection from '@/components/ReservationSection'
-import Gallery, { Panorama } from '@/components/Gallery'
+import Gallery from '@/components/Gallery'
+import Destacados from '@/components/Destacados'
 import Horarios from '@/components/Horarios'
 import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
@@ -99,8 +100,7 @@ export default function App() {
 
       <main>
         <Hero onVerMenu={()=>menuRef.current?.scrollIntoView({behavior:'smooth'})} pizzaDelMes={pizzaDelMes} platosDelDia={platosDelDia} open={st.open} />
-        <Panorama />
-        <div style={{ height:'clamp(40px,6vw,72px)' }} />
+        <Destacados menu={menu} />
         <MenuSection menu={menu} cart={cart} onAdd={addToCart} onQty={handleQty} sectionRef={menuRef} />
         <ReservationSection />
         <Gallery />
