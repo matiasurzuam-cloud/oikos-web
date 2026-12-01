@@ -1,16 +1,17 @@
 // ─── Design tokens ─────────────────────────────────────────────────────────────
-// Paleta sacada del local: paredes de cal, pizarra de la pastelería, tiza,
-// vigas de pino, sillas burdeo y muros de piedra.
+// "Noche en OIKO'S": el comedor de noche. Madera oscura de fondo, luz cálida de las lámparas
+// como acento (precios, enlaces, brillo), tiza para el texto y burdeo de las sillas en los botones.
 export const C = {
-  bg:      '#F6F5F1',            // cal — fondo principal
-  surface: '#FFFFFF',
-  border:  'rgba(44,51,46,0.14)',
-  amber:   '#7A1F2B',            // burdeo — acciones y acento principal
-  amberDim:'rgba(122,31,43,0.08)',
-  text:    '#23201C',
-  muted:   '#6B675F',            // piedra (oscurecida para contraste AA sobre cal)
-  faint:   'rgba(44,51,46,0.07)',
-  red:     '#B3261E',
+  bg:      '#14110E',                 // madera casi negra — fondo principal
+  surface: '#1C1814',                 // un tono más claro para tarjetas y paneles
+  border:  'rgba(255,236,214,0.12)',
+  amber:   '#9E2A39',                 // burdeo — fondo de botones (texto blanco encima)
+  amberDim:'rgba(224,166,107,0.12)',
+  accent:  '#E0A66B',                 // luz de lámpara — precios, enlaces y detalles sobre fondo oscuro
+  text:    '#F2ECE3',                 // tiza
+  muted:   'rgba(242,236,227,0.64)',
+  faint:   'rgba(255,236,214,0.06)',
+  red:     '#F07067',
   pino:    '#C08446',
   pizarra: '#2C332E',
   tiza:    '#EFEDE4',

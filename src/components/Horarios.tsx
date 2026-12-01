@@ -5,7 +5,8 @@ import { SectionTitle } from '@/components/ui'
 export default function Horarios({ status: st }: { status: { open: boolean; next: string } }) {
   const today = new Date().getDay()
   return (
-    <section id="horarios" style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(48px,7vw,88px) clamp(16px,4vw,32px)' }}>
+    <section id="horarios" className="on-dark" style={{ background:'#1D1A17' }}>
+      <div style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(48px,7vw,88px) clamp(16px,4vw,32px)' }}>
       <SectionTitle title="Horario y cómo llegar">
         {st.open ? `Ahora estamos abiertos. ${st.next}.` : `Ahora estamos cerrados. ${st.next}.`}
       </SectionTitle>
@@ -17,9 +18,9 @@ export default function Horarios({ status: st }: { status: { open: boolean; next
             {HORARIOS.map(h => {
               const isToday = h.days.includes(today)
               return (
-                <tr key={h.label} style={{ borderBottom:`1px solid ${C.border}`, background: isToday ? 'rgba(192,132,70,0.12)' : 'transparent' }}>
-                  <th scope="row" style={{ textAlign:'left', fontWeight: isToday ? 700 : 400, padding:'14px 12px', color:C.text }}>
-                    {h.label}{isToday && <span style={{ marginLeft:'10px', fontSize:'14px', fontWeight:700, color:C.amber }}>hoy</span>}
+                <tr key={h.label} style={{ borderBottom:'1px solid rgba(255,255,255,0.14)', background: isToday ? 'rgba(192,132,70,0.22)' : 'transparent' }}>
+                  <th scope="row" style={{ textAlign:'left', fontWeight: isToday ? 700 : 400, padding:'14px 12px', color:'#fff' }}>
+                    {h.label}{isToday && <span style={{ marginLeft:'10px', fontSize:'14px', fontWeight:700, color:'#E0A66B' }}>hoy</span>}
                   </th>
                   <td className="num" style={{ textAlign:'right', padding:'14px 12px', fontWeight: isToday ? 700 : 400 }}>{h.hours}</td>
                 </tr>
@@ -32,12 +33,13 @@ export default function Horarios({ status: st }: { status: { open: boolean; next
           <iframe title="Ubicación de OIKO'S en Google Maps" src={MAPS_EMBED_URL} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
             style={{ width:'100%', height:'260px', border:0, borderRadius:'10px', display:'block', background:C.faint }} />
           <p style={{ marginTop:'14px', fontSize:'18px', fontWeight:700 }}>{ADDRESS}</p>
-          <p style={{ fontSize:'16px', color:C.muted }}>{CITY}</p>
+          <p style={{ fontSize:'16px', color:'rgba(255,255,255,0.7)' }}>{CITY}</p>
           <div style={{ display:'flex', gap:'10px', marginTop:'16px', flexWrap:'wrap' }}>
             <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Abrir en Google Maps</a>
-            <a href={WAZE_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Abrir en Waze</a>
+            <a href={WAZE_URL} target="_blank" rel="noopener noreferrer" className="btn btn-light">Abrir en Waze</a>
           </div>
         </div>
+      </div>
       </div>
     </section>
   )

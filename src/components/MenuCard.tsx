@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import logo from '@/imports/oikos-logo-white.webp'
 import { C } from '@/theme'
 import { fmt } from '@/lib/site'
 import type { MenuItem, CartItem } from '@/data/carta'
+import { flyToCart } from '@/components/Effects'
 
-// ─── Fila de carta ────────────────────────────────────────────────────────────
+// Platos que todavía no tienen foto propia (menu.json apunta a esta imagen)
+export const SIN_FOTO = '/images/carta/sin-foto.webp'
+
 function QtyStepper({ qty, name, onDec, onInc }: { qty: number; name: string; onDec: () => void; onInc: () => void }) {
   return (
     <div style={{ display:'flex', alignItems:'center', gap:'6px', flexShrink:0 }}>
@@ -14,25 +17,10 @@ function QtyStepper({ qty, name, onDec, onInc }: { qty: number; name: string; on
   )
 }
 
-const AgotadoTag = () => (
-  <span style={{ flexShrink:0, fontSize:'14px', fontWeight:700, color:C.red }}>Agotado</span>
-)
+const AgotadoTag = () => <span style={{ flexShrink:0, fontSize:'14px', fontWeight:700, color:C.red }}>Agotado</span>
 
-// "Nombre ········ $precio [+]"
-function PriceLine({ label, price, children }: { label: ReactNode; price: ReactNode; children?: ReactNode }) {
-  return (
-    <div style={{ display:'flex', alignItems:'center', gap:'10px', minHeight:'34px' }}>
-      <div style={{ display:'flex', alignItems:'baseline', gap:'10px', flex:1, minWidth:0 }}>
-        {label}
-        <span className="menu-leader" aria-hidden="true" />
-        <span className="num" style={{ fontSize:'17px', fontWeight:700, color:C.text, whiteSpace:'nowrap' }}>{price}</span>
-      </div>
-      {children}
-    </div>
-  )
-}
-
-export default function MenuRow({ item, cart, onAdd, onQty, onZoom }: {
+// ─── Tarjeta de plato: foto amplia arriba (a la izquierda en celular), nombre, descripción y precio ──
+export default function MenuCard({ item, cart, onAdd, onQty, onZoom }: {
   item: MenuItem; cart: CartItem[]
   onAdd: (item: MenuItem, variant?: 'individual'|'grande') => void
   onQty: (cartId: string, d: number) => void
@@ -43,42 +31,52 @@ export default function MenuRow({ item, cart, onAdd, onQty, onZoom }: {
     const inCart = cart.find(c => c.cartId === cartId)
     return inCart
       ? <QtyStepper qty={inCart.qty} name={label} onDec={()=>onQty(cartId,-1)} onInc={()=>onQty(cartId,1)} />
-      : <button onClick={onClick} className="add-btn" aria-label={`Agregar ${label} al pedido`}>+</button>
+      : <button onClick={e => { flyToCart(e.currentTarget.closest<HTMLElement>('.dish')); onClick() }} className="add-btn" aria-label={`Agregar ${label} al pedido`}>+</button>
   }
   const p = item.price
-  const name = <h3 className="serif" style={{ fontSize:'20px', fontWeight:700, lineHeight:1.2, color:C.text }}>{item.name}</h3>
+  const sinFoto = item.image === SIN_FOTO
 
   return (
-    <article className="menu-row" style={{ opacity: item.agotado ? 0.55 : 1 }}>
-      <button className="menu-thumb" onClick={() => onZoom(item)} aria-label={`Ver foto de ${item.name}`}>
-        <img src={item.image} alt="" loading="lazy" decoding="async" />
-      </button>
+    <article className="dish" style={{ opacity: item.agotado ? 0.55 : 1 }}>
+      {sinFoto ? (
+        <div className="dish__img dish__img--empty" aria-hidden="true">
+          <img src={logo} alt="" loading="lazy" decoding="async" />
+        </div>
+      ) : (
+        <button className="dish__img" onClick={() => onZoom(item)} aria-label={`Ver foto de ${item.name}`}>
+          <img src={item.image} alt="" loading="lazy" decoding="async" />
+        </button>
+      )}
 
-      <div style={{ minWidth:0 }}>
-        {(p.kind === 'single' || p.kind === 'x2')
-          ? <PriceLine label={name} price={<>{fmt(p.price)}{p.kind === 'x2' && <span style={{ fontSize:'14px', fontWeight:500, color:C.muted }}> por 2</span>}</>}>
+      <div className="dish__body">
+        <h4 className="serif dish__name">{item.name}</h4>
+        {item.description && <p className="dish__desc">{item.description}</p>}
+
+        <div className="dish__prices">
+          {(p.kind === 'single' || p.kind === 'x2') && (
+            <div className="dish__price-row">
+              <span className="num dish__price">{fmt(p.price)}{p.kind === 'x2' && <span style={{ fontSize:'14px', fontWeight:500, color:C.muted }}> por 2</span>}</span>
               {action(item.id, item.name, () => onAdd(item))}
-            </PriceLine>
-          : name}
+            </div>
+          )}
 
-        <p style={{ fontSize:'15px', color:C.muted, lineHeight:1.5, marginTop:'2px', maxWidth:'60ch' }}>{item.description}</p>
+          {p.kind === 'unset' && (
+            <p style={{ fontSize:'15px', color:C.muted, fontStyle:'italic' }}>Precio en el local{item.agotado && <> · <AgotadoTag /></>}</p>
+          )}
 
-        {p.kind === 'unset' && (
-          <p style={{ marginTop:'6px', fontSize:'15px', color:C.muted, fontStyle:'italic' }}>Precio en el local{item.agotado && <> · <AgotadoTag /></>}</p>
-        )}
-
-        {p.kind === 'variant' && (
-          <div style={{ marginTop:'6px', maxWidth:'340px' }}>
-            {(['individual','grande'] as const).map(variant => {
-              const label = variant === 'individual' ? 'Individual' : 'Grande'
-              return (
-                <PriceLine key={variant} label={<span style={{ fontSize:'16px', color:C.muted }}>{label}</span>} price={fmt(variant === 'individual' ? p.individual : p.grande)}>
-                  {action(`${item.id}:${variant}`, `${item.name} ${label.toLowerCase()}`, () => onAdd(item, variant))}
-                </PriceLine>
-              )
-            })}
-          </div>
-        )}
+          {p.kind === 'variant' && (['individual','grande'] as const).map(variant => {
+            const label = variant === 'individual' ? 'Individual' : 'Grande'
+            return (
+              <div key={variant} className="dish__price-row">
+                <span style={{ display:'flex', alignItems:'baseline', gap:'8px', minWidth:0 }}>
+                  <span style={{ fontSize:'14px', color:C.muted }}>{label}</span>
+                  <span className="num dish__price">{fmt(variant === 'individual' ? p.individual : p.grande)}</span>
+                </span>
+                {action(`${item.id}:${variant}`, `${item.name} ${label.toLowerCase()}`, () => onAdd(item, variant))}
+              </div>
+            )
+          })}
+        </div>
       </div>
     </article>
   )

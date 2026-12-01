@@ -54,42 +54,39 @@ function Pizarra({ platos, pizza, open }: { platos: PlatoDelDia[]; pizza: PlatoD
   )
 }
 
-// Portada a pantalla completa: la terraza de fondo, que se mueve más lento que la página al bajar (parallax)
+// Portada: la panorámica del comedor en una franja de cine, a su tamaño real (sin agrandarla, para que no
+// pierda calidad), que se desplaza despacio de lado a lado como un recorrido. Logo y pizarra montados debajo.
 export default function Hero({ onVerMenu, pizzaDelMes, platosDelDia, open }: {
   onVerMenu: () => void
   pizzaDelMes: PlatoDelDia
   platosDelDia: PlatoDelDia[]
   open: boolean
 }) {
-  const bg = useRef<HTMLDivElement>(null)
-  const content = useRef<HTMLDivElement>(null)
+  const band = useRef<HTMLDivElement>(null)
 
+  // Al bajar, la franja se mueve más lento que la página (parallax suave)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let frame = 0
     const update = () => {
       frame = 0
-      const y = Math.min(window.scrollY, window.innerHeight * 1.2)
-      if (bg.current) bg.current.style.transform = `translate3d(0, ${y * 0.35}px, 0) scale(${1.08 + y * 0.00008})`
-      if (content.current) content.current.style.transform = `translate3d(0, ${y * 0.12}px, 0)`
+      const y = Math.min(window.scrollY, window.innerHeight)
+      if (band.current) band.current.style.transform = `translate3d(0, ${y * 0.3}px, 0)`
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
-    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
   }, [])
 
   return (
     <section id="hoy" className="hero">
-      <div ref={bg} className="hero__bg" aria-hidden="true">
-        <picture>
-          <source media="(max-width: 700px)" srcSet="/images/hero-mesas.webp" />
-          <img src="/images/hero-terraza.webp" alt="" fetchPriority="high" />
-        </picture>
+      <div className="hero__band" aria-hidden="true">
+        <div ref={band} className="hero__band-inner">
+          <img src="/images/hero-terraza.webp" alt="" width={2000} height={688} fetchPriority="high" className="hero__pano" />
+        </div>
       </div>
-      <div className="hero__shade" aria-hidden="true" />
 
-      <div ref={content} className="hero__inner">
+      <div className="hero__inner">
         <div className="hero__intro">
           <h1 style={{ margin:0 }}>
             <img src={logoWhite} alt="OIKO'S, cocina casera y pastelería en Molina" width={1040} height={474}
@@ -98,13 +95,13 @@ export default function Hero({ onVerMenu, pizzaDelMes, platosDelDia, open }: {
           <p className="hero__lead">
             Almuerzos del día, sándwiches en pan artesanal, pizzas y la vitrina de pasteles. En {ADDRESS}, Molina.
           </p>
-          <p style={{ marginTop:'10px', fontSize:'17px', color:'rgba(255,255,255,0.86)' }}>
+          <p style={{ marginTop:'10px', fontSize:'17px', color:'rgba(255,255,255,0.8)' }}>
             Hoy {hoursOf()}.{' '}
-            <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" style={{ color:'#fff', textUnderlineOffset:'3px' }}>Ver reseñas en Google</a>
+            <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" style={{ color:'#E0A66B', textUnderlineOffset:'3px' }}>Ver reseñas en Google</a>
           </p>
-          <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', marginTop:'30px' }}>
-            <button onClick={onVerMenu} className="btn btn-primary">Ver la carta</button>
-            <a href="#reservas" className="btn btn-light">Reservar mesa</a>
+          <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', marginTop:'28px' }}>
+            <button onClick={onVerMenu} className="btn btn-primary magnetic">Ver la carta</button>
+            <a href="#reservas" className="btn btn-light magnetic">Reservar mesa</a>
           </div>
         </div>
 
@@ -112,10 +109,6 @@ export default function Hero({ onVerMenu, pizzaDelMes, platosDelDia, open }: {
           <Pizarra platos={platosDelDia} pizza={pizzaDelMes} open={open} />
         </div>
       </div>
-
-      <a href="#destacados" className="hero__scroll" aria-label="Bajar a los platos">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </a>
     </section>
   )
 }

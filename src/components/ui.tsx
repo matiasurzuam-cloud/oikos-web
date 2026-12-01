@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { C } from '@/theme'
+import { ChalkTitle } from '@/components/Effects'
 
 // ─── Small reusables ───────────────────────────────────────────────────────────
 // Etiqueta de campo de formulario (en minúscula normal, sin versalitas)
 export const Label = ({ children }: { children: string }) => (
-  <p style={{ color: C.text, fontSize: '14px', fontWeight: 700, marginBottom: '6px' }}>{children}</p>
+  <p style={{ color: 'var(--ink, #F2ECE3)', fontSize: '14px', fontWeight: 700, marginBottom: '6px' }}>{children}</p>
 )
 
 export const Divider = () => <div style={{ height: '1px', background: C.border, width: '100%' }} />
@@ -13,8 +14,8 @@ export const Divider = () => <div style={{ height: '1px', background: C.border, 
 export function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div style={{ marginBottom: '32px', maxWidth: '640px' }}>
-      <h2 className="serif" style={{ fontSize: 'clamp(2rem, 4.2vw, 3rem)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.01em', color: C.text }}>{title}</h2>
-      {children && <p style={{ marginTop: '12px', fontSize: '18px', color: C.muted, lineHeight: 1.55 }}>{children}</p>}
+      <ChalkTitle className="serif" text={title} style={{ fontSize: 'clamp(2rem, 4.2vw, 3rem)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.01em', color: 'var(--ink, #F2ECE3)' }} />
+      {children && <p style={{ marginTop: '12px', fontSize: '18px', color: 'var(--ink-muted, rgba(242,236,227,0.64))', lineHeight: 1.55 }}>{children}</p>}
     </div>
   )
 }

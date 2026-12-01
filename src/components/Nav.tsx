@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import logo from '@/imports/oikos-logo-black.webp'
+import logo from '@/imports/oikos-logo-white.webp'
 import { C } from '@/theme'
 import { fmt } from '@/lib/site'
 
@@ -7,7 +7,7 @@ const LINKS = [['Carta','#menu'],['Hoy','#hoy'],['Reservas','#reservas'],['Cómo
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
-// Sobre la foto de la portada el menú es transparente y blanco; al bajar se vuelve claro.
+// Sobre la foto de la portada el menú es transparente; al bajar toma un fondo oscuro translúcido.
 // El logo pequeño aparece recién cuando el logo grande de la portada ya no se ve.
 export default function Nav({ status: st, cartCount, cartTotal, onOpenCart }: {
   status: { open: boolean; next: string }
@@ -23,13 +23,13 @@ export default function Nav({ status: st, cartCount, cartTotal, onOpenCart }: {
     return () => { window.removeEventListener('scroll', fn); window.removeEventListener('resize', fn) }
   }, [])
 
-  const ink = solid ? C.text : '#fff'
+  const ink = C.text
 
   return (
     <header style={{
       position:'sticky', top:0, zIndex:40, height:'68px',
-      background: solid ? 'rgba(246,245,241,0.94)' : 'transparent',
-      backdropFilter: solid ? 'blur(10px)' : 'none',
+      background: solid ? 'rgba(20,17,14,0.82)' : 'transparent',
+      backdropFilter: solid ? 'blur(14px) saturate(1.3)' : 'none',
       borderBottom:`1px solid ${solid ? C.border : 'transparent'}`,
       transition:'background-color 0.3s, border-color 0.3s',
     }}>
@@ -41,7 +41,7 @@ export default function Nav({ status: st, cartCount, cartTotal, onOpenCart }: {
         <nav aria-label="Secciones" className="hidden md:flex" style={{ gap:'28px' }}>
           {LINKS.map(([l,h])=>(
             <a key={l} href={h} style={{ fontSize:'16px', fontWeight:500, color:ink, textDecoration:'none', transition:'color 0.3s', textShadow: solid ? 'none' : '0 1px 8px rgba(0,0,0,0.35)' }}
-              onMouseEnter={e=>(e.currentTarget.style.color = solid ? C.amber : 'rgba(255,255,255,0.75)')} onMouseLeave={e=>(e.currentTarget.style.color = ink)}>{l}</a>
+              onMouseEnter={e=>(e.currentTarget.style.color = C.accent)} onMouseLeave={e=>(e.currentTarget.style.color = ink)}>{l}</a>
           ))}
         </nav>
 
@@ -50,7 +50,7 @@ export default function Nav({ status: st, cartCount, cartTotal, onOpenCart }: {
             <span aria-hidden="true" style={{ width:'8px', height:'8px', borderRadius:'50%', background: st.open ? '#3FAE6A' : C.red }} />
             <span><b style={{ color:ink }}>{st.open ? 'Abierto' : 'Cerrado'}</b><span className="hidden sm:inline">, {lower(st.next)}</span></span>
           </p>
-          <button onClick={onOpenCart} className={cartCount>0 ? 'btn btn-primary' : solid ? 'btn btn-ghost' : 'btn btn-light'} style={{ padding:'10px 14px', fontSize:'15px' }} aria-label={cartCount>0 ? `Ver pedido: ${cartCount} productos` : 'Ver pedido'}>
+          <button onClick={onOpenCart} id="cart-target" className={cartCount>0 ? 'btn btn-primary magnetic' : 'btn btn-light magnetic'} style={{ padding:'10px 14px', fontSize:'15px' }} aria-label={cartCount>0 ? `Ver pedido: ${cartCount} productos` : 'Ver pedido'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 016 0"/></svg>
             {cartCount>0 ? <span className="num">{fmt(cartTotal)} ({cartCount})</span> : 'Pedido'}
           </button>

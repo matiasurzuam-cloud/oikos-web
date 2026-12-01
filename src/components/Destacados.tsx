@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { C } from '@/theme'
 import { fmt } from '@/lib/site'
 import { CATS, type MenuItem } from '@/data/carta'
+import { ChalkTitle } from '@/components/Effects'
 
 // Una selección de platos con buena foto, de distintas categorías de la carta
 const IDS = ['pollo-asado-con-papas-fritas', 'lomo-italiano', 'oikos', 'cheesecake-de-chocolate', 'chorrillana', 'mechada-italiana', 'pie-de-limon', 'mojito-sabores', 'papas-fritas', 'capuchino']
@@ -44,7 +45,7 @@ export default function Destacados({ menu }: { menu: MenuItem[] }) {
     <section id="destacados" aria-labelledby="h-destacados" style={{ padding:'clamp(48px,7vw,88px) 0 clamp(24px,4vw,40px)' }}>
       <div style={{ maxWidth:'1180px', margin:'0 auto', padding:'0 clamp(16px,4vw,32px)', display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:'16px', marginBottom:'24px' }}>
         <div>
-          <h2 id="h-destacados" className="serif" style={{ fontSize:'clamp(2rem,4.2vw,3rem)', fontWeight:800, lineHeight:1.05 }}>De nuestra cocina</h2>
+          <ChalkTitle id="h-destacados" className="serif" text="De nuestra cocina" style={{ fontSize:'clamp(2rem,4.2vw,3rem)', fontWeight:800, lineHeight:1.05 }} />
           <p style={{ marginTop:'8px', fontSize:'17px', color:C.muted }}>Desliza para ver más. Toca un plato para abrir su sección en la carta.</p>
         </div>
         <div className="hidden md:flex" style={{ gap:'10px', flexShrink:0 }}>
@@ -68,7 +69,7 @@ export default function Destacados({ menu }: { menu: MenuItem[] }) {
             </div>
             <div style={{ display:'flex', alignItems:'baseline', justifyContent:'space-between', gap:'10px', marginTop:'12px' }}>
               <span className="serif" style={{ fontSize:'21px', fontWeight:700, lineHeight:1.2 }}>{item.name}</span>
-              <span className="num" style={{ fontSize:'16px', fontWeight:700, color:C.amber, whiteSpace:'nowrap' }}>{precioDesde(item)}</span>
+              <span className="num" style={{ fontSize:'16px', fontWeight:700, color:C.accent, whiteSpace:'nowrap' }}>{precioDesde(item)}</span>
             </div>
           </button>
         ))}

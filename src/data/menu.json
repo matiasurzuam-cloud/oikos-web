@@ -70,21 +70,21 @@
           "id": "chuleta-de-cerdo",
           "nombre": "Chuleta de Cerdo",
           "descripcion": "Chuleta de cerdo con guarnición.",
-          "imagen": "/images/carta/almuerzos/chuleta-de-cerdo.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "pechuga-a-la-plancha",
           "nombre": "Pechuga a la Plancha",
           "descripcion": "Pechuga de pollo a la plancha con guarnición.",
-          "imagen": "/images/carta/almuerzos/pechuga-a-la-plancha.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "pastel-de-choclo",
           "nombre": "Pastel de Choclo",
           "descripcion": "Pastel de choclo casero.",
-          "imagen": "/images/carta/almuerzos/pastel-de-choclo.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": null
         },
         {
@@ -98,140 +98,140 @@
           "id": "lasana",
           "nombre": "Lasaña",
           "descripcion": "Lasaña casera.",
-          "imagen": "/images/carta/almuerzos/lasana.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 8000
         },
         {
           "id": "bistec-a-lo-pobre",
           "nombre": "Bistec a lo Pobre",
           "descripcion": "Bistec a lo pobre con papas fritas, cebolla y huevo.",
-          "imagen": "/images/carta/almuerzos/bistec-a-lo-pobre.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 9750
         },
         {
           "id": "costillas-con-papas-fritas",
           "nombre": "Costillas con Papas Fritas",
           "descripcion": "Costillas de cerdo con papas fritas.",
-          "imagen": "/images/carta/almuerzos/costillas-con-papas-fritas.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 8950
         },
         {
           "id": "budin-de-zapallo-italiano",
           "nombre": "Budín de Zapallo Italiano",
           "descripcion": "Budín casero de zapallo italiano.",
-          "imagen": "/images/carta/almuerzos/budin-de-zapallo-italiano.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "prietas",
           "nombre": "Prietas",
           "descripcion": "Prietas con guarnición.",
-          "imagen": "/images/carta/placeholder-default.jpg",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "tallarines",
           "nombre": "Tallarines",
           "descripcion": "Tallarines con salsa a elección.",
-          "imagen": "/images/carta/placeholder-default.jpg",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "porotos",
           "nombre": "Porotos",
           "descripcion": "Porotos guisados.",
-          "imagen": "/images/carta/placeholder-default.jpg",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "chupe-de-guatitas",
           "nombre": "Chupe de Guatitas",
           "descripcion": "Chupe casero de guatitas.",
-          "imagen": "/images/carta/placeholder-default.jpg",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "pastel-de-papas",
           "nombre": "Pastel de Papas",
           "descripcion": "Pastel de papas casero.",
-          "imagen": "/images/carta/almuerzos/pastel-de-papas.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "lentejas",
           "nombre": "Lentejas",
           "descripcion": "Lentejas guisadas.",
-          "imagen": "/images/carta/almuerzos/lentejas.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "guiso-de-porotos-negros",
           "nombre": "Guiso de Porotos Negros",
           "descripcion": "Guiso casero de porotos negros.",
-          "imagen": "/images/carta/almuerzos/guiso-de-porotos-negros.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "chuleta-a-lo-pobre",
           "nombre": "Chuleta a lo Pobre",
           "descripcion": "Chuleta a lo pobre con papas fritas, cebolla y huevo.",
-          "imagen": "/images/carta/almuerzos/chuleta-a-lo-pobre.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 8500
         },
         {
           "id": "trutro-de-pollo-asado-con-papas-fritas",
           "nombre": "Trutro de Pollo Asado con Papas Fritas",
           "descripcion": "Trutro de pollo asado, acompañado de papas fritas.",
-          "imagen": "/images/carta/almuerzos/trutro-de-pollo-asado-con-papas-fritas.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7500
         },
         {
           "id": "guiso-de-carne-con-verduras",
           "nombre": "Guiso de Carne con Verduras",
           "descripcion": "Guiso casero de carne con verduras.",
-          "imagen": "/images/carta/almuerzos/guiso-de-carne-con-verduras.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "carne-al-jugo-con-papas-fritas",
           "nombre": "Carne al Jugo con Papas Fritas",
           "descripcion": "Carne al jugo acompañada de papas fritas.",
-          "imagen": "/images/carta/almuerzos/carne-al-jugo-con-papas-fritas.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7850
         },
         {
           "id": "pavo-al-jugo",
           "nombre": "Pavo al Jugo",
           "descripcion": "Pavo al jugo con guarnición.",
-          "imagen": "/images/carta/almuerzos/pavo-al-jugo.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7000
         },
         {
           "id": "osobuco-al-jugo",
           "nombre": "Osobuco al Jugo",
           "descripcion": "Osobuco al jugo con guarnición.",
-          "imagen": "/images/carta/almuerzos/osobuco-al-jugo.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 8500
         },
         {
           "id": "hipocalorico-pollo-carne",
           "nombre": "Hipocalórico Pollo / Carne",
           "descripcion": "Plato hipocalórico a elección de pollo o carne.",
-          "imagen": "/images/carta/almuerzos/hipocalorico-pollo-carne.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 6800
         },
         {
           "id": "cazuela-de-osobuco",
           "nombre": "Cazuela de Osobuco",
           "descripcion": "Cazuela casera de osobuco.",
-          "imagen": "/images/carta/almuerzos/cazuela-de-osobuco.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 8000
         },
         {
           "id": "pechuga-con-papas-fritas",
           "nombre": "Pechuga con Papas Fritas",
           "descripcion": "Pechuga de pollo con papas fritas.",
-          "imagen": "/images/carta/almuerzos/pechuga-con-papas-fritas.webp",
+          "imagen": "/images/carta/sin-foto.webp",
           "precio": 7800
         }
       ]

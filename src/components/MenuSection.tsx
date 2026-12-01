@@ -3,7 +3,14 @@ import { C } from '@/theme'
 import { HAPPY_HOUR } from '@/lib/site'
 import { CATS, type MenuItem, type CartItem } from '@/data/carta'
 import { SectionTitle } from '@/components/ui'
-import MenuRow from '@/components/MenuCard'
+import MenuCard from '@/components/MenuCard'
+
+// Foto de portada de cada categoría (un plato de esa categoría con buena foto)
+const COVER: Record<string, string> = {
+  cafeteria: 'capuchino', almuerzos: 'pollo-asado-con-papas-fritas', churrasco: 'churrasco-al-plato', ave: 'ave-italiana',
+  mechada: 'mechada-italiana', lomo: 'lomo-italiano', 'al-plato': 'mechada-al-plato-italiana', pizzas: 'oikos',
+  postres: 'cheesecake-de-chocolate', 'papas-y-snacks': 'chorrillana', 'tragos-y-cocteles': 'mojito-sabores',
+}
 
 // Foto del plato en grande al tocar la miniatura
 function Lightbox({ item, onClose }: { item: MenuItem; onClose: () => void }) {
@@ -64,12 +71,14 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
     return () => window.removeEventListener('oikos:categoria', fn)
   }, [])
 
-  const rows = (items: MenuItem[]) => items.map(item => (
-    <MenuRow key={item.id} item={item} cart={cart} onAdd={onAdd} onQty={onQty} onZoom={setZoom} />
-  ))
+  const rows = (items: MenuItem[]) => (
+    <div className="dish-grid">
+      {items.map(item => <MenuCard key={item.id} item={item} cart={cart} onAdd={onAdd} onQty={onQty} onZoom={setZoom} />)}
+    </div>
+  )
 
   return (
-    <section id="menu" ref={sectionRef} style={{ background:C.surface, borderTop:`1px solid ${C.border}`, borderBottom:`1px solid ${C.border}` }}>
+    <section id="menu" ref={sectionRef} style={{ background:'transparent', borderTop:`1px solid ${C.border}`, borderBottom:`1px solid ${C.border}` }}>
       <div style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(48px,7vw,88px) clamp(16px,4vw,32px)' }}>
         <div style={{ display:'flex', flexWrap:'wrap', alignItems:'flex-end', justifyContent:'space-between', gap:'16px 32px' }}>
           <SectionTitle title="La carta">Toca una foto para verla en grande. Puedes armar tu pedido y enviarlo por WhatsApp.</SectionTitle>
@@ -82,7 +91,7 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
         </div>
 
         {/* Índice en la barra horizontal (mobile) */}
-        <nav aria-label="Categorías de la carta" className="flex lg:hidden" style={{ position:'sticky', top:'68px', zIndex:5, background:C.surface, margin:'0 calc(-1 * clamp(16px,4vw,32px))', padding:'10px clamp(16px,4vw,32px)', borderBottom:`1px solid ${C.border}`, gap:'8px', overflowX:'auto', scrollbarWidth:'none' }}>
+        <nav aria-label="Categorías de la carta" className="flex lg:hidden" style={{ position:'sticky', top:'68px', zIndex:5, background:'rgba(20,17,14,0.92)', backdropFilter:'blur(12px)', margin:'0 calc(-1 * clamp(16px,4vw,32px))', padding:'10px clamp(16px,4vw,32px)', borderBottom:`1px solid ${C.border}`, gap:'8px', overflowX:'auto', scrollbarWidth:'none' }}>
           {CATS.map(c => (
             <button key={c.key} onClick={()=>goTo(c.key)} aria-current={!q && active===c.key}
               style={{ flexShrink:0, padding:'8px 14px', borderRadius:'999px', fontFamily:'inherit', fontSize:'15px', cursor:'pointer', whiteSpace:'nowrap',
@@ -112,8 +121,13 @@ export default function MenuSection({ menu, cart, onAdd, onQty, sectionRef }: {
               const items = menu.filter(i => i.category === c.key)
               return (
                 <section key={c.key} id={`cat-${c.key}`} aria-labelledby={`h-${c.key}`} style={{ scrollMarginTop:'64px', marginBottom:'44px' }}>
-                  <h3 id={`h-${c.key}`} className="serif" style={{ fontSize:'clamp(26px,3vw,32px)', fontWeight:800, color:C.text, paddingBottom:'10px', borderBottom:`2px solid ${C.pino}` }}>{c.label}</h3>
-                  {c.key === 'tragos-y-cocteles' && <p style={{ fontSize:'16px', color:C.amber, fontWeight:700, marginTop:'12px' }}>{HAPPY_HOUR}.</p>}
+                  <header className="cat-banner">
+                    <img src={menu.find(i => i.id === COVER[c.key])?.image ?? items[0]?.image} alt="" decoding="async" />
+                    <div>
+                      <h3 id={`h-${c.key}`} className="serif">{c.label}</h3>
+                      <p>{items.length} {items.length === 1 ? 'opción' : 'opciones'}{c.key === 'tragos-y-cocteles' && `. ${HAPPY_HOUR}`}</p>
+                    </div>
+                  </header>
                   {rows(items)}
                 </section>
               )

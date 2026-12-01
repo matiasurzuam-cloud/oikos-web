@@ -54,7 +54,7 @@ function PromoRowEditor({ rowId, title, defaultOpen, onSaved }: { rowId: string;
       {open && (
         <div style={{ padding:'16px', display:'flex', flexDirection:'column', gap:'14px', borderTop:`1px solid ${C.border}` }}>
           <label style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 16px', borderRadius:'12px', cursor:'pointer', background: activo ? C.amberDim : C.faint, border:`1px solid ${activo ? 'rgba(122,31,43,0.3)' : C.border}` }}>
-            <input type="checkbox" checked={activo} onChange={e=>setActivo(e.target.checked)} style={{ width:'16px', height:'16px', accentColor:C.amber }} />
+            <input type="checkbox" checked={activo} onChange={e=>setActivo(e.target.checked)} style={{ width:'16px', height:'16px', accentColor:C.accent }} />
             <span style={{ fontSize:'13px', fontWeight:600, color:C.text }}>Mostrar esta tarjeta en el inicio</span>
           </label>
 
@@ -263,7 +263,7 @@ function CartaEditor({ overrides, onChange }: { overrides: CartaOverrides; onCha
   const items = CARTA.find(c => c.slug === cat)?.items ?? []
   return (
     <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
-      <select value={cat} onChange={e=>setCat(e.target.value)} style={{ ...inputStyle, colorScheme:'light' }}>
+      <select value={cat} onChange={e=>setCat(e.target.value)} style={{ ...inputStyle, colorScheme:'dark' }}>
         {CATS.map(c => <option key={c.key} value={c.key}>{c.icon} {c.label}</option>)}
       </select>
       {items.map(item => (

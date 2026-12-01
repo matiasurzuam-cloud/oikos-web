@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { C } from '@/theme'
 import { WHATSAPP_NUMBER, whatsappUrl } from '@/lib/site'
 import { Label, SectionTitle, inputStyle, onFieldFocus, onFieldBlur, WhatsAppIcon } from '@/components/ui'
 
@@ -30,18 +29,20 @@ export default function ReservationSection() {
   const field = { ...inputStyle }
 
   return (
-    <section id="reservas" style={{ maxWidth:'1180px', margin:'0 auto', padding:'clamp(48px,7vw,88px) clamp(16px,4vw,32px)', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap:'clamp(28px,5vw,64px)', alignItems:'start' }}>
+    <section id="reservas" className="dark-photo">
+      <img src="/images/general-mesas.webp" alt="" loading="lazy" decoding="async" className="dark-photo__bg" />
+      <div style={{ position:'relative', maxWidth:'1180px', margin:'0 auto', padding:'clamp(64px,9vw,120px) clamp(16px,4vw,32px)', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap:'clamp(28px,5vw,64px)', alignItems:'center' }}>
       <div>
         <SectionTitle title="Reservar mesa">
           Completa tus datos y se abre WhatsApp con la reserva lista para enviar. Te confirmamos por ahí.
         </SectionTitle>
-        <p style={{ fontSize:'17px', color:C.text, lineHeight:1.55, maxWidth:'34em' }}>
+        <p style={{ fontSize:'17px', color:'rgba(255,255,255,0.88)', lineHeight:1.55, maxWidth:'34em' }}>
           Para cumpleaños o grupos de 8 personas o más, es mejor{' '}
-          <a href={`tel:+${WHATSAPP_NUMBER}`} style={{ color:C.amber, fontWeight:700, textUnderlineOffset:'3px' }}>llamar al local</a>.
+          <a href={`tel:+${WHATSAPP_NUMBER}`} style={{ color:'#fff', fontWeight:700, textUnderlineOffset:'3px' }}>llamar al local</a>.
         </p>
       </div>
 
-      <form onSubmit={e => { e.preventDefault(); sendWA() }} style={{ background:C.surface, border:`1px solid ${C.border}`, borderRadius:'12px', padding:'clamp(20px,4vw,32px)', display:'grid', gap:'16px' }}>
+      <form onSubmit={e => { e.preventDefault(); sendWA() }} className="glass" style={{ padding:'clamp(20px,4vw,32px)', display:'grid', gap:'16px' }}>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:'14px' }}>
           <label><Label>Nombre</Label>
             <input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} style={field} onFocus={onFieldFocus} onBlur={onFieldBlur} />
@@ -64,11 +65,12 @@ export default function ReservationSection() {
         <label><Label>Notas (opcional)</Label>
           <textarea placeholder="Cumpleaños, silla para bebé, alergias…" value={notes} onChange={e=>setNotes(e.target.value)} rows={3} style={{ ...field, resize:'vertical' }} onFocus={onFieldFocus} onBlur={onFieldBlur} />
         </label>
-        <button type="submit" disabled={!isValid} className="btn btn-primary" style={{ width:'100%', padding:'15px' }}>
+        <button type="submit" disabled={!isValid} className="btn btn-primary magnetic" style={{ width:'100%', padding:'15px' }}>
           <WhatsAppIcon /> Reservar por WhatsApp
         </button>
-        {sent && <p role="status" style={{ fontSize:'15px', color:C.text }}>Se abrió WhatsApp con tu reserva. Envía el mensaje para que la confirmemos.</p>}
+        {sent && <p role="status" style={{ fontSize:'15px', color:'#fff' }}>Se abrió WhatsApp con tu reserva. Envía el mensaje para que la confirmemos.</p>}
       </form>
+      </div>
     </section>
   )
 }

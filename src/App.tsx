@@ -15,6 +15,7 @@ import Horarios from '@/components/Horarios'
 import Footer from '@/components/Footer'
 import CartDrawer from '@/components/CartDrawer'
 import AdminDrawer from '@/components/AdminDrawer'
+import { Lamp, useMagnetic } from '@/components/Effects'
 
 // El panel admin no tiene botón público: se abre entrando a oikos…/#admin
 const isAdminHash = () => window.location.hash === '#admin'
@@ -32,6 +33,7 @@ export default function App() {
   const menuRef = useRef<HTMLElement>(null)
   const st = getStatus()
   const menu = useMemo(() => buildMenu(cartaOverrides), [cartaOverrides])
+  useMagnetic()
 
   useEffect(() => {
     const fn = () => setAdminOpen(isAdminHash())
@@ -96,6 +98,7 @@ export default function App() {
   return (
     <div style={{ minHeight:'100vh', background:C.bg, color:C.text }}>
 
+      <Lamp />
       <Nav status={st} cartCount={cartCount} cartTotal={cartTotal} onOpenCart={()=>setCartOpen(true)} />
 
       <main>
